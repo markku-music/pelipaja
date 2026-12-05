@@ -510,7 +510,6 @@
     editor.open(giftStack,settings().target);
   };
   $('settings').onclick=()=>$('options').showModal();
-  setupSoundMixer(sound);
   $('duration').onchange=configure;$('target').onchange=configure;
   new ResizeObserver(fit).observe(scene);
   Promise.all(Object.entries(sources).map(async([key,file])=>{assets[key]=await loadImage(file);}))
