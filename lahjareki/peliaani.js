@@ -16,6 +16,9 @@ const lahjarekiSoundGroups = {
   wind: {label:'Tuuli', samples:[['talvituuli_loop','Talvituuli',1]]}
 };
 
+// Only the six revised mix controls start fresh; keep existing per-sample trims.
+const mixStoragePrefix = 'lahjareki-miksaus-v2-';
+
 function readMixPercent(key, standard) {
   const clamp=value=>Math.min(200,Math.max(0,value));
   try {
@@ -36,7 +39,7 @@ class PeliAani {
     this.groupLevels={};
     const defaults=window.LAHJAREKI_AANITASOT || {};
     for (const id of Object.keys(lahjarekiSoundGroups)) {
-      if (id!=='wind') this.groupLevels[id]=readMixPercent('lahjareki-ryhma-'+id,defaults.groups?.[id]);
+      if (id!=='wind') this.groupLevels[id]=readMixPercent(mixStoragePrefix+id,defaults.groups?.[id]);
     }
     for (const name of Object.keys(typeof LAHJAREKI_WAV==='undefined'?{}:LAHJAREKI_WAV)) {
       this.sampleLevels[name]=readMixPercent('lahjareki-tehoste-'+name,defaults[name]);
@@ -49,7 +52,7 @@ class PeliAani {
       const standard = defaults.masters?.[bus];
       if (Number.isFinite(standard)) this.volume[bus] = Math.min(1,Math.max(0,standard));
       try {
-        const saved=localStorage.getItem('lahjareki-aanet-'+bus);
+        const saved=localStorage.getItem(mixStoragePrefix+bus);
         if (saved!==null && saved!=='' && Number.isFinite(Number(saved))) this.volume[bus]=Math.min(1,Math.max(0,Number(saved)));
       } catch {}
     }
@@ -126,7 +129,7 @@ class PeliAani {
     this.volume[bus]=Math.min(1,Math.max(0,value));
     const node=bus==='wind'?this.weather:this.effects;
     if (node) node.gain.setTargetAtTime(this.volume[bus],this.ctx.currentTime,.015);
-    try { localStorage.setItem('lahjareki-aanet-'+bus,String(this.volume[bus])); } catch {}
+    try { localStorage.setItem(mixStoragePrefix+bus,String(this.volume[bus])); } catch {}
   }
 
   setSampleLevel(name,percent) {
@@ -164,7 +167,7 @@ class PeliAani {
       gain.linearRampToValueAtTime(level/100,now+.015);
     }
     try {
-      localStorage.setItem('lahjareki-ryhma-'+id,String(level));
+      localStorage.setItem(mixStoragePrefix+id,String(level));
       return true;
     } catch { return false; }
   }
