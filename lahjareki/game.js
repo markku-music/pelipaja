@@ -146,6 +146,12 @@
     $('resume').disabled = false;
     show('home');
   }
+  function leaveGame() {
+    home(); // Invalidate pending microphone requests and stop all current tracks.
+    sound.close();
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  }
   function pause(message = 'Tontut odottavat teitä.') {
     if (mode !== 'count' && mode !== 'play') return;
     resumeMode = mode; resetInput();
@@ -465,11 +471,10 @@
       cancelAnimationFrame(frameId);frameId=0;
     }else if(loaded && !frameId){previousTime=null;frameId=requestAnimationFrame(frame);}
   });
-  window.addEventListener('pagehide',()=>{
-    sound.silence();
-    if(mode==='play'||mode==='count')pause();else {++ticket;disposeMic();}
-    cancelAnimationFrame(frameId);frameId=0;
+  $('exitGame').addEventListener('click', event => {
+    if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) leaveGame();
   });
+  window.addEventListener('pagehide', leaveGame);
   window.addEventListener('pageshow',()=>{
     if(loaded&&!document.hidden&&!frameId){previousTime=null;frameId=requestAnimationFrame(frame);}
   });

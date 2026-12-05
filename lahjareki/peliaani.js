@@ -48,9 +48,11 @@ class PeliAani {
       limiter.threshold.value=-5;limiter.knee.value=3;limiter.ratio.value=8;
       from.connect(limiter);limiter.connect(this.ctx.destination);
       // A script carries the samples so the ZIP also works when opened from local storage.
+      const context = this.ctx;
       for (const [name,base64] of Object.entries(LAHJAREKI_WAV)) {
         const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
-        this.ctx.decodeAudioData(bytes.buffer).then(buffer=>{
+        context.decodeAudioData(bytes.buffer).then(buffer=>{
+          if (this.ctx !== context) return;
           this.buffers.set(name,buffer);
           if (name==='talvituuli_loop' && this.windWanted) this.setWind(true);
         }).catch(()=>{});
@@ -110,6 +112,16 @@ class PeliAani {
   silence() {
     this.windWanted=false;this.wind=null;
     for (const {source} of this.voices) source.stop();
+  }
+
+  close() {
+    const context = this.ctx;
+    if (!context) return;
+    this.ctx = null;
+    this.effects = this.weather = this.mix = this.filters = null;
+    this.buffers.clear();
+    this.voices.clear();
+    if (context.state !== 'closed') context.close().catch(()=>{});
   }
 
   footstep(id,walk,moving,carrying,pan,crowd) {

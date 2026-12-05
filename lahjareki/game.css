@@ -17,6 +17,11 @@ button:disabled{opacity:.55;cursor:default}
 .primary{color:#382219;border-color:#ffe8a3;background:linear-gradient(#ffdf87,#eeb75c);box-shadow:inset 0 -2px 0 #c28a43}
 .tool{min-width:44px;padding:.3em .6em;background:#251f35dc;line-height:1;font-size:clamp(18px,2vw,24px)}
 .hud .tool{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);border-color:#b6a4a8}
+.hud-start{display:flex;align-items:flex-start;gap:.55rem}
+#exitGame{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:44px;padding:.35em .72em;border:1px solid #b6a4a8;border-radius:9px;background:#251f35ed;color:#fff3dd;font-size:clamp(14px,1.3vw,18px);font-weight:700;text-decoration:none}
+#exitGame:hover{background:#40364a}
+#exitGame:focus-visible{outline:3px solid #fff3a7;outline-offset:2px}
+@media(max-width:540px){.hud-start{flex-direction:column;gap:5px}}
 .dock{position:absolute;bottom:2.1%;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;padding:clamp(10px,1.3vw,19px) clamp(13px,1.6vw,24px);border:1px solid #cba465;border-radius:12px;background:linear-gradient(115deg,#231d32fa,#34263af7);box-shadow:0 3px 12px #11112a66}
 h1,h2,p{margin:0}h1,h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,2.45vw,40px);line-height:1.07;letter-spacing:-.025em;color:#ffe4a0}
 .intro p,.notice,dialog p{font-size:clamp(14px,1.2vw,17px);color:#e6dce1;line-height:1.4;margin-top:3px}
