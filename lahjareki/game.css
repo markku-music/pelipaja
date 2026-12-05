@@ -68,3 +68,76 @@ dialog form{display:grid;gap:16px}dialog label{display:flex;align-items:center;j
 .volume input{width:100%;margin:0;accent-color:#edc47c}
 .volume output{text-align:right;font-variant-numeric:tabular-nums}
 .credits{color:#ffe098;font-size:.9rem;justify-self:start}
+
+.dev-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;min-width:0;margin:0;padding:8px 10px 12px;border:1px solid #66525f;border-radius:8px}
+.dev-tools legend{padding:0 6px;color:#ffe4a0;font-weight:700}
+#soundMixer{width:min(43rem,94vw);max-width:94vw;max-height:90vh;max-height:90dvh;padding:0;overflow:auto}
+.mixer-header,.mixer-footer{display:flex;align-items:center;gap:12px;padding:12px 18px}
+.mixer-header{position:sticky;top:0;z-index:1;justify-content:space-between;background:#292333;border-bottom:1px solid #66525f}
+#soundMixer .mixer-help{margin:12px 18px}
+#mixerRows{padding:0 18px}
+#mixerRows section{margin:18px 0}
+#mixerRows h3{margin:0;padding-bottom:5px;border-bottom:1px solid #66525f;font-size:1rem;color:#ffe4a0}
+.mixer-row{display:grid;grid-template-columns:minmax(8rem,1.25fr) minmax(6.5rem,1fr) 3.2em 5.7em;gap:8px;align-items:center;margin-top:5px}
+.mixer-row label{font-size:.94rem}
+.mixer-row input{width:100%;margin:0;min-height:44px;accent-color:#edc47c}
+.mixer-row output{text-align:right;font-size:.88rem;font-variant-numeric:tabular-nums}
+.mixer-row button{font-size:.88rem;padding:.45em}
+.mixer-footer{border-top:1px solid #66525f;flex-wrap:wrap}
+#mixerStatus{flex:1 1 13rem;font-size:.88rem;margin:0}
+#mixerStatus:empty{display:none}
+@media(max-width:540px){
+  .mixer-row{grid-template-columns:minmax(0,1fr) 3em 5.3em;gap:0 6px;margin:9px 0}
+  .mixer-row label{grid-column:1/3}
+  .mixer-row input{grid-column:1;grid-row:2}
+  .mixer-row output{grid-column:2;grid-row:2}
+  .mixer-row button{grid-column:3;grid-row:1/3}
+}
+
+.group-levels{min-width:0;margin:0;padding:5px 10px 8px;border:1px solid #786275;border-radius:8px}
+.group-levels legend{padding:0 6px;font-weight:700;color:#ffe4a0}
+#soundMixer .group-levels{margin:12px 18px}
+.group-row{display:grid;grid-template-columns:minmax(5.8em,auto) minmax(3.2em,1fr) 3.2em 44px;gap:6px;align-items:center;margin:3px 0}
+.group-row label{font-size:.92rem;font-weight:650}
+.group-row input{width:100%;margin:0;height:44px;accent-color:#edc47c}
+.group-row output{text-align:right;font-size:.86rem;font-variant-numeric:tabular-nums}
+.group-listen{height:44px;padding:0;min-width:44px}
+#groupStatus:empty{display:none}
+@media(max-width:440px){
+  .group-row{grid-template-columns:minmax(0,1fr) 3.2em 44px;gap:0 6px}
+  .group-row label{grid-column:1/3}
+  .group-row input{grid-column:1}
+  .group-row output{grid-column:2}
+  .group-listen{grid-column:3;grid-row:1/3}
+}
+
+.play-area{position:relative;min-width:0}
+.hud-end{display:flex;align-items:flex-start;justify-content:flex-end;gap:.55rem}
+#liveSound{pointer-events:auto;background:#251f35ed;border-color:#b6a4a8;padding:.35em .72em;font-size:clamp(14px,1.3vw,18px)}
+#sampleDetails>summary{cursor:pointer;padding:12px 18px;font-weight:700;color:#ffe4a0;min-height:44px}
+#sampleDetails>summary:focus-visible{outline:2px solid #fff3a7;outline-offset:-3px}
+#soundMixer .volume{display:grid;grid-template-columns:5em minmax(0,1fr) 3.2em;gap:.45em}
+#soundMixer .volume input{height:44px}
+@media(max-width:600px){
+  .hud-end{flex-direction:column-reverse;align-items:flex-end;gap:5px}
+}
+
+/* Keep the scene and its controls available alongside the live levels. */
+#game.mixing-live{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,30vw,360px);align-items:center;width:min(100%,calc(177.7778svh + 360px))}
+.mixing-live #soundMixer{position:relative;inset:auto;margin:0;width:100%;max-width:100%;max-height:96vh;max-height:96svh;overscroll-behavior:contain}
+.mixing-live .hud-start{flex-direction:column;gap:5px}
+.mixing-live .hud-end{flex-direction:column-reverse;align-items:flex-end;gap:5px}
+.mixing-live .mixer-help,.mixing-live .group-listen,.mixing-live .mixer-row button{display:none}
+.mixing-live .mixer-header,.mixing-live .mixer-footer{padding:7px 10px}
+.mixing-live .mixer-header h2{font-size:clamp(20px,2vw,26px)}
+.mixing-live #soundMixer .group-levels{margin:8px;padding:4px 8px}
+.mixing-live .group-row,.mixing-live .mixer-row{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:0 6px;margin:2px 0}
+.mixing-live .group-row label,.mixing-live .mixer-row label{grid-column:1;grid-row:1}
+.mixing-live .group-row output,.mixing-live .mixer-row output{grid-column:2;grid-row:1}
+.mixing-live .group-row input,.mixing-live .mixer-row input{grid-column:1/-1;grid-row:2;height:32px;min-height:32px}
+.mixing-live #mixerRows{padding:0 12px}
+.mixing-live .pads .pad{min-width:0}
+@media(orientation:portrait){
+  #game.mixing-live{width:100%;grid-template-columns:minmax(0,1fr)}
+  .mixing-live #soundMixer{justify-self:center;width:min(100%,42rem);max-height:clamp(166px,calc(100vh - 56.25vw - 85px),60vh);max-height:clamp(166px,calc(100svh - 56.25vw - 85px),60svh)}
+}

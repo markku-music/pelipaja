@@ -11,6 +11,7 @@
   let giftStack = new Parcel3D.Stack(Parcel3D.read());
   let editor;
   const sound = new PeliAani();
+  const mixer = setupSoundMixer(sound);
   let still = new GiftRound(60,12);
   let round = null, mode = 'home', input = 'manual', resumeMode = 'play';
   let ticket = 0, microphone = null, remainingCount = 0, previousTime = null, fxTime = 0;
@@ -36,6 +37,7 @@
     else if (next==='departure' || next==='done') sound.setWind(false);
     else sound.silence();
     $('home').hidden = !['home','opening'].includes(next);
+    mixer.setRoundActive($('home').hidden);
     $('break').hidden = next !== 'paused';
     $('finish').hidden = next !== 'done';
     $('pads').hidden = !['count','play'].includes(next);
@@ -457,6 +459,7 @@
     button.addEventListener('contextmenu',e=>e.preventDefault());
   });
   document.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && mixer.closeLive()) { e.preventDefault(); return; }
     if((e.metaKey||e.ctrlKey||e.altKey) || (mode!=='play'&&mode!=='count'))return;
     if(e.code==='Escape'){pause();return;}
     const i=names.indexOf(e.key.toUpperCase());
@@ -478,13 +481,6 @@
   window.addEventListener('pageshow',()=>{
     if(loaded&&!document.hidden&&!frameId){previousTime=null;frameId=requestAnimationFrame(frame);}
   });
-  for (const bus of ['effects','wind']) {
-    const slider=$(bus+'Volume'), out=slider.parentElement.querySelector('output');
-    slider.value=Math.round(sound.volume[bus]*100);
-    const display=()=>{out.value=slider.value+' %';};
-    display();
-    slider.oninput=()=>{sound.setLevel(bus,Number(slider.value)/100);display();};
-  }
   $('manual').onclick=()=>start('manual');
   $('mic').onclick=()=>start('mic');
   $('again').onclick=()=>start(input);
@@ -509,7 +505,6 @@
     $('options').close();
     editor.open(giftStack,settings().target);
   };
-  $('settings').onclick=()=>$('options').showModal();
   $('duration').onchange=configure;$('target').onchange=configure;
   new ResizeObserver(fit).observe(scene);
   Promise.all(Object.entries(sources).map(async([key,file])=>{assets[key]=await loadImage(file);}))
