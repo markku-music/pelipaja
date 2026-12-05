@@ -4,6 +4,20 @@ class PeliAani {
   constructor() {
     this.ctx=null;
     this.buffers=new Map();
+    this.decoding=new Map();
+    this.sampleGains=new Map();
+    this.sampleLevels={};
+    const defaults=window.LAHJAREKI_AANITASOT || {};
+    for (const name of Object.keys(typeof LAHJAREKI_WAV==='undefined'?{}:LAHJAREKI_WAV)) {
+      const standard=defaults[name];
+      this.sampleLevels[name]=Number.isFinite(standard) ? Math.min(200,Math.max(0,standard)) : 100;
+      try {
+        const saved=localStorage.getItem('lahjareki-tehoste-'+name);
+        if (saved!==null && saved.trim()!=='' && Number.isFinite(Number(saved))) {
+          this.sampleLevels[name]=Math.min(200,Math.max(0,Number(saved)));
+        }
+      } catch {}
+    }
     this.voices=new Set();
     this.wind=null;
     this.windWanted=false;
@@ -50,16 +64,22 @@ class PeliAani {
       // A script carries the samples so the ZIP also works when opened from local storage.
       const context = this.ctx;
       for (const [name,base64] of Object.entries(LAHJAREKI_WAV)) {
+        const gain=context.createGain();
+        gain.gain.value=this.sampleLevels[name]/100;
+        gain.connect(name==='talvituuli_loop' ? this.weather : this.effects);
+        this.sampleGains.set(name,gain);
         const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
-        context.decodeAudioData(bytes.buffer).then(buffer=>{
+        const ready=context.decodeAudioData(bytes.buffer).then(buffer=>{
           if (this.ctx !== context) return;
           this.buffers.set(name,buffer);
           if (name==='talvituuli_loop' && this.windWanted) this.setWind(true);
-        }).catch(()=>{});
+          return buffer;
+        }).catch(()=>null);
+        this.decoding.set(name,ready);
       }
     }
     this.micMix(withMic);
-    this.ctx.resume().catch(()=>{});
+    return this.ctx.resume().then(()=>true,()=>false);
   }
 
   micMix(enabled) {
@@ -73,12 +93,40 @@ class PeliAani {
     try { localStorage.setItem('lahjareki-aanet-'+bus,String(this.volume[bus])); } catch {}
   }
 
+  setSampleLevel(name,percent) {
+    if (!Object.hasOwn(this.sampleLevels,name) || !Number.isFinite(percent)) return;
+    const level=Math.min(200,Math.max(0,Math.round(percent)));
+    this.sampleLevels[name]=level;
+    const node=this.sampleGains.get(name);
+    if (node) {
+      const gain=node.gain, now=this.ctx.currentTime;
+      const currentLevel=gain.value;
+      gain.cancelScheduledValues(now);
+      if (Array.from(this.voices).some(voice=>voice.name===name)) {
+        gain.setValueAtTime(currentLevel,now);
+        gain.linearRampToValueAtTime(level/100,now+.015);
+      } else {
+        gain.setValueAtTime(level/100,now);
+      }
+    }
+    try {
+      localStorage.setItem('lahjareki-tehoste-'+name,String(level));
+      return true;
+    } catch { return false; }
+  }
+
+  async preparePreview(name) {
+    const resumed=this.unlock(false);
+    const [running,buffer]=await Promise.all([resumed,this.decoding.get(name)]);
+    return Boolean(running && buffer);
+  }
+
   play(name,level,pan=0,{loop=false,delay=0,offset=0,fadeIn=0}={}) {
     const buffer=this.buffers.get(name);
     if (!buffer || document.hidden || !this.ctx || offset>=buffer.duration) return null;
     const source=this.ctx.createBufferSource(), gain=this.ctx.createGain();
     source.buffer=buffer;source.loop=loop;
-    const bus=loop?this.weather:this.effects;
+    const bus=this.sampleGains.get(name);
     source.connect(gain);
     let output=gain;
     if (pan && this.ctx.createStereoPanner) {
@@ -88,7 +136,7 @@ class PeliAani {
     const start=this.ctx.currentTime+delay;
     gain.gain.setValueAtTime(fadeIn?0:level,start);
     if (fadeIn) gain.gain.linearRampToValueAtTime(level,start+fadeIn);
-    const voice={source,gain};
+    const voice={source,gain,name};
     this.voices.add(voice);
     source.onended=()=>{
       this.voices.delete(voice);source.disconnect();gain.disconnect();
@@ -120,6 +168,8 @@ class PeliAani {
     this.ctx = null;
     this.effects = this.weather = this.mix = this.filters = null;
     this.buffers.clear();
+    this.decoding.clear();
+    this.sampleGains.clear();
     this.voices.clear();
     if (context.state !== 'closed') context.close().catch(()=>{});
   }
