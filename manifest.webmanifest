@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Pelipaja",
+  "short_name": "Pelipaja",
+  "lang": "fi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6e9",
+  "theme_color": "#153843",
+  "icons": [
+    { "src": "./kuvakkeet/pelipaja-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./kuvakkeet/pelipaja-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./kuvakkeet/pelipaja-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

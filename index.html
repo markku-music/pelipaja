@@ -1,30 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffae24">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Pelihalli">
-    <link rel="manifest" href="./manifest.webmanifest">
-    <title>Pelihalli</title>
-    <link rel="apple-touch-icon" sizes="180x180" href="./kuvakkeet/pelihalli-180.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153843">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pelipaja">
+  <title>Pelipaja</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./kuvakkeet/pelipaja-180.png?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="./kuvakkeet/pelipaja-32.png">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: #153843; background: #faf6e9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; border-top: 6px solid #153843; }
+    main { max-width: 46rem; margin: 0 auto; padding: clamp(2.5rem, 9vw, 6rem) max(1.25rem, env(safe-area-inset-left)) 3rem; }
+    header { display: flex; align-items: center; gap: clamp(.85rem, 3vw, 1.4rem); padding-bottom: 1.6rem; border-bottom: 2px solid currentColor; }
+    header img { width: clamp(3.75rem, 10vw, 5.25rem); height: auto; border-radius: 22%; }
+    h1 { margin: 0; font: 800 clamp(2.8rem, 9vw, 5rem)/1 Georgia, serif; letter-spacing: -.055em; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { border-bottom: 1px solid #c8c8b7; }
+    li a { display: flex; align-items: center; gap: 1rem; min-height: 3.75rem; padding: .8rem .35rem; color: inherit; text-decoration: none; font-weight: 650; font-size: 1.15rem; }
+    li a::after { content: ''; width: .56rem; height: .56rem; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); margin: 0 .45rem 0 auto; }
+    li a:hover { background: #efedda; }
+    a:focus-visible { outline: 3px solid #a34a24; outline-offset: -3px; }
+  </style>
 </head>
 <body>
-    <h1>Pelihalli</h1>
-    <ul>
-        <li><a href="./kulkuset/">Kulkuset</a></li>
-        <li><a href="./primo/">Primo</a></li>
-        <li><a href="./pikakirjoitin/">Pikakirjoitin</a></li>
-        <li><a href="./tonttupolku/">Tonttupolku</a></li>
-        <li><a href="./fraasi/">Fraasi</a></li>
-        <li><a href="./lahjareki/">Lahjareki</a></li>
-    </ul>
-    <script>
-        if ("serviceWorker" in navigator && window.isSecureContext) {
-            navigator.serviceWorker.register("./pelihalli-sw.js").catch(console.warn);
-        }
-    </script>
+  <main>
+    <header>
+      <img src="./kuvakkeet/pelipaja-180.png" alt="" width="84" height="84">
+      <h1>Pelipaja</h1>
+    </header>
+    <nav aria-label="Pelit">
+      <ul>
+        <li><a href="./nokkahuilu/">Nokkahuilu</a></li>
+      </ul>
+    </nav>
+  </main>
+  <script>
+    if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./pelipaja-sw.js").catch(console.warn);
+    }
+  </script>
 </body>
 </html>
