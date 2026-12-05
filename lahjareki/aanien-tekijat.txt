@@ -1,0 +1,18 @@
+Äänilähteet ja tekijätiedot
+
+Aisakello ja pororeen lähtö:
+YleArkisto, ”Pororeki ja kello, lähtö”, Inarin Lisma, 13.1.1977.
+https://freesound.org/people/YleArkisto/sounds/253157/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Muokkaukset: tallenteesta leikatut otokset, taajuuskorjaus, tasojen säätö ja
+häivytykset. Kellon sointia on korostettu. Peliäänet on muunnettu 24 kHz:n näytteenottotaajuudelle.
+
+Muut otokset, CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Askeleet: xkeril, ”Footsteps on snow (clean)”
+https://freesound.org/people/xkeril/sounds/611277/
+Lahjapaperi: GrayJoy, ”Wrapping Paper Rustle”
+https://freesound.org/people/GrayJoy/sounds/344433/
+Paketin osuma: j1987, ”cardboardbox.wav”
+https://freesound.org/people/j1987/sounds/95561/
+Tuuli ja lumisade: peterkotrha, ”2023 leaves snow wind forest_MIXPRE-759.wav”
+https://freesound.org/people/peterkotrha/sounds/676801/
