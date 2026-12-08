@@ -1,9 +1,9 @@
 'use strict';
 const LEVELS=Object.freeze([
-  {name:'Helppo',base:80,distance:2700},
-  {name:'Keskitaso',base:100,distance:3350},
-  {name:'Vaikea',base:120,distance:4000}
-].map(v=>Object.freeze({...v,turbo:v.base+50,slow:v.base*.4,accel:v.base*.4})));
+  {name:'Helppo',base:80,distance:2940},
+  {name:'Keskitaso',base:100,distance:3560},
+  {name:'Vaikea',base:120,distance:4200}
+].map(v=>Object.freeze({...v,turbo:v.base+65,jump:v.base+90,slow:v.base*.4,accel:v.base*.4})));
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 function fmt(t){
   const cs=Math.round(t*100),sec=Math.floor(cs/100);
@@ -12,7 +12,10 @@ function fmt(t){
 const metres=m=>String(m).replace(/(\d)(?=\d{3}$)/,'$1\u202f')+' m';
 // The same frozen road is shared. Each car tracks its own pickups and crossings.
 const TURBO_SECONDS=2,LANE_HALF=51,RACE_PPM=7.5;
-const AXLE=32/RACE_PPM,SWITCH_TIME=.34,FLIGHT=36;
+const AXLE=32/RACE_PPM,SWITCH_TIME=.18,FLIGHT=36;
+// Piccolo can release a note while a weak or wavering tone is still playing.
+// Use its original timestamps, not the end of the detector's release tail.
+const NOTE_GAP_MS=180;
 const paceAt=(x,level)=>level.base+6*clamp(x/level.distance,0,1)**2;
 function raceCourse(level=LEVELS[0],random=Math.random){
   const road=[],span=level.distance/3;
@@ -41,7 +44,10 @@ function raceCourse(level=LEVELS[0],random=Math.random){
     put(ramp+20,'oil',rampSide,'trap');
     put(ramp+70,'bump',-rampSide,'trap');
     const role=section===2?'final':'chase';
-    put(last,'turbo',luckySide,role);
+    // Two lightning signs per section. Put the first two end-of-section
+    // boosts before the oil ramps; keep the last boost for the finish.
+    if(section<2)put(ramp-48,'turbo',rampSide,'rampBoost');
+    else put(last,'turbo',luckySide,role);
     put(last+48,'bump',luckySide,role)
   }
   return Object.freeze(road.sort((a,b)=>a.at-b.at))
@@ -49,16 +55,16 @@ function raceCourse(level=LEVELS[0],random=Math.random){
 class Car {
   constructor(id,settings,course=[],level=LEVELS[0]){
     this.level=level;
-    Object.assign(this,{id,settings,x:0,speed:0,t:0,done:false,stopped:false,runout:0,notice:'',until:0,course});
+    Object.assign(this,{id,settings,x:0,speed:0,t:0,done:false,stopped:false,runout:0,course});
     this.jumps=0;this.oilJumps=0;this.luckySlides=0;
     this.secondsLeft=11;this.nextEstimate=0;this.changedAt=-Infinity;
     this.cursor=0;this.collected=new Set();this.skids=0;this.bounce=null;this.crossing=null;this.hits=0;
     this.side=-1;this.lateral=-1;this.turn=null;this.tilt=0;
-    this.charges=2;this.boostUntil=0;this.slowUntil=0;
+    this.boostUntil=0;this.slowUntil=0;
     this.cancel();
   }
   cancel(){
-    this.start=null;this.action='';this.blocked=false;this.micLast=null;
+    this.start=null;this.blocked=false;this.quiet=null;this.micLast=null;
   }
   get dist(){return Math.max(0,this.level.distance-this.x)}
   get nextItem(){return this.course[this.cursor]}
@@ -78,15 +84,23 @@ class Car {
     const u=this.bounceProgress;
     return 4*u*(1-u)*this.bounce.height
   }
+  get powered(){return this.boost||this.flying}
+  get gain(){return Math.max(0,Math.round(this.speed-this.cruise))}
+  // Keep the finish clock and the car on exactly the same acceleration curve.
+  nextSpeed(x,v,elapsed,dt){
+    const flight=this.flying && x-this.bounce.x<FLIGHT;
+    const boost=elapsed<this.turboLeft;
+    const slow=!flight&&!boost&&this.t+elapsed<this.slowUntil;
+    const target=flight?this.level.jump:boost?this.level.turbo:slow?this.level.slow:paceAt(x,this.level);
+    const rate=flight?320:boost?220:slow?110:v>target?105:this.level.accel;
+    return v+clamp(target-v,-dt*rate,dt*rate)
+  }
   // Estimate the remaining seconds by integrating the current state forward.
   // Never predict a future player action or an obstacle that can still be avoided.
   estimate(){
     let x=this.x,v=this.speed,seconds=0;
     for(let i=0;i<200&&x<this.level.distance;i++){
-      const boost=seconds<this.turboLeft,slow=seconds<this.slowUntil-this.t;
-      const goal=slow?this.level.slow:boost?this.level.turbo:paceAt(x,this.level);
-      const rate=slow?110:boost?135:v>goal?105:this.level.accel;
-      const next=v+clamp(goal-v,-.08*rate,.08*rate);
+      const next=this.nextSpeed(x,v,seconds,.08);
       const dx=(next+v)*.08/7.2;
       if(x+dx>=this.level.distance)return seconds+.08*(this.level.distance-x)/dx;
       x+=dx;seconds+=.08;v=next
@@ -106,19 +120,11 @@ class Car {
     }
   }
   get total(){return this.t}
-  say(s,d=1.1){this.notice=s;this.until=this.t+d}
   changeLane(){
-    if(this.turn?.skid)return;
+    if(this.turn||this.done)return;
     const to=-this.side;
     this.turn={from:this.lateral,to,at:this.t,duration:Math.max(.09,Math.abs(to-this.lateral)*SWITCH_TIME/2)};
     this.side=to;
-  }
-  useTurbo(){
-    // Consume on the long-note threshold, never again on release.
-    this.action='turbo';
-    if(this.boost){this.say('Turbo on jo päällä',.65);return}
-    if(!this.charges){this.say('Turbot käytetty',.95);return}
-    this.charges--;this.boostUntil=this.t+TURBO_SECONDS;this.until=0;
   }
   steer(now=this.t){
     if(!this.turn)return;
@@ -142,10 +148,9 @@ class Car {
     }
     this.crossing={at:this.t,hit,type,role:item.role};
     if(!hit)return;
-    this.until=0;
     if(type==='turbo'){
       this.collected.add(item);
-      this.charges++;
+      this.slowUntil=0;this.boostUntil=this.t+TURBO_SECONDS;
       return
     }
     if(type==='oil'){
@@ -157,6 +162,8 @@ class Car {
     if(this.boost){
       this.jumps++;
       this.crossing.jump=true;
+      // The jump adds real forward speed even if the boost ends in mid-air.
+      this.speed=Math.min(this.level.jump,this.speed+25);
       this.bounce={flight:true,x:this.x,start:this.t,height:1.75};
       return
     }
@@ -170,10 +177,7 @@ class Car {
     const from=this.lateral,old=this.x,v=this.speed;
     this.steer();
     // Recover automatically after a hit. Turbo has a short ramp in and out.
-    let goal=this.boost?this.level.turbo:this.cruise;
-    if(this.t<this.slowUntil)goal=this.level.slow;
-    const rate=goal===this.level.slow?110:this.boost?135:v>goal?105:this.level.accel;
-    this.speed=v+clamp(goal-v,-dt*rate,dt*rate);
+    this.speed=this.nextSpeed(old,v,0,dt);
     this.x+=dt*(v+this.speed)/7.2;
     const next=this.nextItem;
     if(next&&this.x>=next.at-AXLE){
@@ -188,39 +192,39 @@ class Car {
     }
   }
   down(){
-    if(this.start!==null || this.done || this.blocked)return;
-    this.start=this.t;this.action='pending';
+    if(this.start!==null||this.done||this.blocked)return;
+    // Lock this press even if it began during a skid. Release never steers.
+    this.start=this.t;
+    this.changeLane();
   }
-  held(age){
-    if(this.action==='pending'&&age>=this.settings.hold)this.useTurbo()
-  }
-  up(age=this.t-this.start){
-    if(this.blocked){this.blocked=false;return}
-    if(this.start===null||this.done)return;
-    this.held(age);
-    if(this.action==='pending')this.changeLane();
-    this.action='';this.start=null;
-  }
-  // Piccolo already bridges very short dropouts. Measure from first to last
-  // confirmed sample so that its release tail does not lengthen a short note.
+  up(){this.start=null;this.micLast=null}
   sound(on,now,since,last){
-    if(this.blocked){if(on)this.quiet=null;else if(this.quiet==null)this.quiet=now;else if(now-this.quiet>=100)this.blocked=false;return}
-    if(on){
-      if(this.start===null){this.down();this.micStart=since??now;this.micLast=last??now}
-      this.micLast=last??now;this.held((this.micLast-this.micStart)/1000);
-    }else if(this.start!==null){
-      this.up((this.micLast-this.micStart)/1000);this.micLast=null;
+    if(this.done)return;
+    if(this.blocked){
+      if(on||since!=null)this.quiet=null;
+      else if(this.quiet==null)this.quiet=now;
+      else if(now-this.quiet>=100)this.blocked=false;
+      return;
     }
+    // Only re-arming needs silence. The very first confirmed frame steers.
+    if(this.start!==null && this.micLast!=null){
+      const quiet=now-this.micLast;
+      const resuming=since!=null && since-this.micLast<NOTE_GAP_MS && quiet<NOTE_GAP_MS+65;
+      if(!on && (quiet<NOTE_GAP_MS || resuming))return;
+      if(!on || (since!=null && since-this.micLast>=NOTE_GAP_MS))this.up();
+    }
+    if(!on)return;
+    if(this.start===null)this.down();
+    this.micLast=last??now;
   }
-  advance(dt,manual=true){
+  advance(dt){
     if(this.done){this.brake(dt);return}
     this.t+=dt;
-    if(manual&&this.start!==null)this.held(this.t-this.start);
     this.raceStep(dt);this.updateCount()
   }
   // Freeze race time on the stripe. The car keeps rolling on a separate clock.
   finish(){
-    this.done=true;this.cancel();this.boostUntil=0;
+    this.done=true;this.cancel();this.boostUntil=0;this.bounce=null;
     this.entrySpeed=this.speed;
     this.brakeTime=1.35+this.entrySpeed*.01;
   }
@@ -237,23 +241,23 @@ class Car {
   message(){
     if(this.done)return this.stopped?'Maalissa!':'Jarruttaa…';
     const c=this.crossing,age=c?this.t-c.at:Infinity;
-    if(this.flying)return c?.overOil?'Öljyn yli!':'Turbohyppy!';
+    if(this.flying)return 'Hyppy! +'+(this.level.jump-this.level.turbo)+' km/h';
     if(c?.hit&&age<.62){
-      if(c.type==='oil')return this.side===1?'Luisto →':'← Luisto';
-      if(c.type==='turbo')return 'Lisäturbo saatu!';
+      if(c.type==='oil')return this.side===1?'Öljy! Luisto →':'← Luisto öljyllä!';
+      if(c.type==='turbo')return 'Turbo käynnistyi!';
       return 'Töyssy! Vauhti hidastui'
     }
-    if(this.t<this.until)return this.notice;
+    if(this.boost && this.warning && this.nextItem.type==='bump' && this.side===this.nextItem.side){
+      return 'Turbo · '+Math.ceil(this.itemDistance)+' m töyssyyn'
+    }
     if(this.warning){
       const o=this.nextItem;
       if(o.type==='oil'&&o.role==='lucky')return 'Luistolla turbolle';
       if(o.type==='oil'&&o.role==='trap')return 'Varo öljyä!';
       if(o.type==='turbo')return o.role==='final'?'Viimeinen turbo!':'Turbon takana töyssy';
-      if(this.side===o.side&&this.charges&&!this.boost&&this.itemDistance>15)return 'Pitkä ääni = hyppy';
       return 'Töyssy '+Math.ceil(this.itemDistance)+' m'
     }
-    if(this.boost)return 'Turbo · '+this.turboLeft.toFixed(1).replace('.',',')+' s';
-    if(this.action==='pending')return 'Ääni soi';
+    if(this.boost)return this.gain?'Turbo +'+this.gain+' km/h':'Turbo kiihtyy!';
     if(this.turn)return this.side===1?'Oikealle →':'← Vasemmalle';
     if(c&&!c.hit&&c.type!=='turbo'&&age<.55)return 'Hieno väistö!';
     return metres(Math.ceil(this.dist))+' maaliin';
@@ -261,10 +265,10 @@ class Car {
   guidance(){
     if(this.done)return ['Maalissa','go'];
     const c=this.crossing,age=c?this.t-c.at:Infinity;
-    if(this.flying)return [c?.overOil?'Öljyn yli!':'HYPPY!','boostTag'];
+    if(this.flying)return [c?.overOil?'Öljyn yli!':'HYPPY!','jumpTag'];
     if(c?.hit&&age<.52){
       if(c.type==='oil')return [c.role==='lucky'?'Onnenluisto!':'Öljyä!','oilTag'];
-      if(c.type==='turbo')return ['+1 TURBO','boostTag'];
+      if(c.type==='turbo')return ['TURBO!','boostTag'];
     }
     if(this.warning){
       const item=this.nextItem;
@@ -276,12 +280,12 @@ class Car {
         return this.side===item.side?['Anna luistaa!','oilTag']:['Pidä kaista','go']
       }
       if(this.danger){
-        if(item.type==='bump'&&this.boost&&this.itemDistance<=this.turboLeft*Math.max(this.speed,this.level.base)/3.6)return ['Hyppyri!','boostTag'];
+        if(item.type==='bump'&&this.boost&&this.itemDistance<=this.turboLeft*this.level.turbo)return ['Hyppyri!','boostTag'];
         return [item.side<0?'Väistä →':'← Väistä','warn']
       }
       return [this.turn?'Vaihtuu…':'Kaista vapaa','go'];
     }
-    if(c&&age<.75&&c.type!=='turbo')return c.hit?['Osuma','warn']:['Ohi!','go'];
+    if(c&&age<.75&&!c.jump&&!c.overOil&&c.type!=='turbo')return c.hit?['Osuma','warn']:['Ohi!','go'];
     return [this.boost?'TURBO':this.t<2.5?'Matkaan!':this.dist<116?'Loppusuora!':'Suora',this.boost?'boostTag':''];
   }
 }

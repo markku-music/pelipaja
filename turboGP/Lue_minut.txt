@@ -1,7 +1,7 @@
-TurboGP! 1.12  •  1–3 pelaajaa
+TurboGP! 1.14  •  1–3 pelaajaa
 
-Pura ZIP-paketti ja avaa turbogp/index.html selaimessa tai siirrä koko
-turbogp-kansio Pelihalliin. iPadilla avaa peli Safarissa HTTPS-osoitteesta.
+Pura ZIP-paketti ja avaa turboGP/index.html selaimessa tai siirrä koko
+turboGP-kansio Pelipajaan. iPadilla avaa peli Safarissa HTTPS-osoitteesta.
 Macilla voi käyttää myös erillistä yhden tiedoston HTML-versiota. Jos selain
 estää mikrofonin paikallisessa tiedostossa, käytä HTTPS-sivua tai localhostia.
 
@@ -16,18 +16,18 @@ Piccolo kuuntelee kolmea säveltä samasta mikrofonista. A = 440 Hz.
 Pelaa mikrofonilla
 Salli mikrofonin käyttö. Odota aluksi hiljaa, kun Piccolo mittaa huoneen
 pohjakohinan. Jätä eri puhallusten väliin tauko.
-Oletuksena pitkä ääni tunnistetaan 0,40 sekunnin kohdalla. Voit muuttaa
-rajaa yläreunan säädinkuvakkeesta.
+Auton valinnassa pitkä ääni vahvistaa valinnan. Asetuksissa voit muuttaa
+vahvistusaikaa (oletus 0,40 s). Tämä ei vaikuta kaistanvaihtoon.
 
 Kokeile käsin
-Paina oman auton pelialuetta tai käytä näppäintä H, A tai G. Lyhyt napautus
-vastaa lyhyttä ääntä ja pitkä painallus pitkää ääntä.
+Paina oman auton pelialuetta tai käytä näppäintä H, A tai G. Kaista vaihtuu
+heti painalluksen alussa. Pitämällä pohjassa et vaihda kaistaa uudelleen.
 
 KAISTAKISA – AUTON VALINTA
 • Soita omaa säveltäsi lyhyesti vaihtaaksesi autoa. Vaihtoehtoina ovat
   Sportti, Formula ja Maasturi. Kaikki ovat yhtä nopeita. Jokainen saa
   valita vapaasti, vaikka kaikki haluaisivat saman mallin.
-• Vahvista valintasi pitkällä äänellä. Vahvistus ei kuluta turboa.
+• Vahvista valintasi pitkällä äänellä.
   Näytössä lukee Valmis. Kun kaikki ovat valmiita, lähtölaskenta alkaa.
 • Voit myös napauttaa haluamaasi pienoiskuvaa ja painaa Valitse.
   Lähtöön-painike käynnistää lähtölaskennan heti nykyisillä autoilla.
@@ -35,9 +35,9 @@ KAISTAKISA – AUTON VALINTA
 VAIKEUSTASOT
 Valitse kaikille yhteinen taso ennen kilpailua. Ajo kestää keskimäärin
 noin kaksi minuuttia. Aika riippuu väistöistä, osumista ja turbojen käytöstä.
-Helppo      2 700 m     80–86 km/h     turbo 130 km/h
-Keskitaso   3 350 m   100–106 km/h     turbo 150 km/h
-Vaikea      4 000 m   120–126 km/h     turbo 170 km/h
+Helppo      2 940 m     80–86 km/h     turbo 145 km/h     hyppy 170 km/h
+Keskitaso   3 560 m   100–106 km/h     turbo 165 km/h     hyppy 190 km/h
+Vaikea      4 200 m   120–126 km/h     turbo 185 km/h     hyppy 210 km/h
 
 KAISTAKISA – RADALLA
 • Autot lähtevät vihreällä vasemmalta kaistalta ja kiihtyvät automaattisesti.
@@ -45,39 +45,30 @@ KAISTAKISA – RADALLA
 • Kilpailu koostuu kolmesta yhtäjaksoisesta osuudesta. Kullakin osuudella on
   kuusi töyssyä, kaksi öljyläikkää ja kaksi turbomerkkiä. Esteiden kaistat
   ja järjestys arvotaan. Osuuksien välissä ei ole pysähdyksiä.
-• Lyhyt ääni vaihtaa auton toiselle kaistalle äänen päättyessä. Keltainen
-  nuoli näyttää väistösuunnan. Vihreällä voit pysyä samalla kaistalla.
-  Kaistanvaihto vie hetken, joten soita ajoissa.
+• Kaistanvaihto alkaa heti oman sävelen tunnistuksesta ja kestää 0,18 s.
+  Yksi puhallus vaihtaa kaistaa kerran, vaikka ääni jatkuisi pitkään.
+  Jätä puhallusten väliin lyhyt tauko. Kesken vaihdon alkanut ääni ei
+  käännä autoa takaisin.
 • Jos osut töyssyyn, auto pomppaa, hidastuu hetkeksi ja kiihdyttää taas
   automaattisesti. Jos turbo on päällä, töyssy toimii hyppyrinä.
 • Öljyläikän tunnistaa vaaleasta pisarasta. Öljy luistattaa auton toiselle
   kaistalle vauhdin säilyessä. Kaistaa voi vaihtaa taas luiston jälkeen.
-• Aja sinisen salamamerkin yli, niin saat yhden lisäturbon varastoon.
-  Jokainen merkki on kerättävissä kerran jokaisella autolla. Myös turboa
-  käyttäessäsi voit kerätä uuden turbon. Voit säästää kaikki kahdeksan turboa.
-• Pitkä ääni käynnistää kahden sekunnin turbon.
-  Jokaisella on alussa kaksi turboa. Kirkkaat salamat näyttävät jäljellä
-  olevat käyttökerrat. Yli neljä turboa näytetään lukuna. Sininen palkki
-  näyttää jäljellä olevan turboajan.
-  Pitkän äänen voi lopettaa heti turbon sytyttyä. Voit vaihtaa kaistaa myös
-  turbon aikana uudella lyhyellä äänellä. Yhtäjaksoinen ääni kuluttaa vain
-  yhden turbon. Toinen pitkä ääni turbon jo käydessä ei kuluta seuraavaa.
-• Tauko säilyttää radan, autot ja turbot. Uusi ajo alkaa kahdella turbolla.
+• Sininen salamamerkki käynnistää turbon heti kahdeksi sekunniksi.
+  Mittari kertoo, montako kuudesta salamasta olet kerännyt. Sininen palkki
+  näyttää jäljellä olevan turboajan. Jokainen auto saa omat turbonsa.
+• Tauko säilyttää radan, autot ja jäljellä olevan turboajan.
 • Auton vieressä näkyy sijoitus. Yksin johtavan numero on kultainen.
   Tasatilanteessa autot näkyvät samalla korkeudella. Tuloksissa näkyvät
-  loppuajat, ilman hidastusta ohitetut töyssyt, hypyt, luistot ja lisäturbot.
+  loppuajat, ilman hidastusta ohitetut töyssyt, hypyt, luistot ja kerätyt turbot.
 
 TEMPUT JA ANSAT
 • Onnenluisto vie suoraan toisen kaistan turbomerkille. Jos olet valmiiksi
   turbomerkin kaistalla, pysy sillä. Molemmat reitit toimivat.
-• Turbonsaalistuksessa salamamerkin jälkeen on töyssy. Kerää merkki ja
-  vaihda kaistaa tai käytä pitkällä äänellä turbo hyppyyn.
-• Öljyansa vie auton töyssyn eteen. Soita heti luiston jälkeen lyhyt ääni.
-• Turbohyppy kantaa 36 metriä. Ennen öljyansaa on samalla kaistalla töyssy.
-  Käynnistä turbo ennen töyssyä, niin lennät öljyn yli. Ilmassa öljy ei luistata.
+• Pysy salamamerkin jälkeen samalla kaistalla. Auto hyppää töyssystä
+  36 metriä ja saa hypyn ajaksi vielä 25 km/h lisää vauhtia.
+• Kahdella ensimmäisellä osuudella voit hypätä myös öljyn yli.
+  Jos osut öljyyn, vaihda kaistaa luiston päätyttyä välttääksesi töyssyn.
 • Loppusuoralla voit vielä kerätä turbon ja hypätä viimeisestä töyssystä.
-• Kummankin sarjan kaistat ja järjestys arvotaan. Jokaisessa kisassa on
-  samat viisi tilannetta ja kaikilla pelaajilla on samat mahdollisuudet.
 • Oma laskuri näyttää arvion viimeisistä kymmenestä sekunnista. Tulevia
   puhalluksia tai osumia ei ennakoida. Numerot vaihtuvat vauhdin mukaan.
   Yhteinen tikitys päättyy, kun ensimmäinen auto ylittää maaliviivan.

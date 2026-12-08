@@ -114,7 +114,6 @@ input{display:block;width:100%;accent-color:var(--sun);margin:10px 0}
 .boostMeter{display:flex;align-items:center;gap:8px;line-height:1}
 .boostMeter>div{display:flex;gap:2px;align-items:center}
 .boostMeter svg{display:block;width:clamp(20px,1.9vw,34px);height:auto;fill:#ffda46;stroke:#ffed9d;stroke-width:1.15;transition:fill .12s,stroke .12s}
-.boostMeter svg.empty{fill:#30384e;stroke:#54607d}
 .boosting .speed b,.boosting .msg,.boosting .boostMeter small{color:#69e8ff}
 .boosting .rev i.on{background:#51dcff;box-shadow:0 0 6px #17accb88}
 .tag.boostTag{color:#0b2835;background:#69e8ff;letter-spacing:.07em}
@@ -182,12 +181,9 @@ input{display:block;width:100%;accent-color:var(--sun);margin:10px 0}
 
 .tag.oilTag{background:#d7c1ff;border-color:#efe3ff;color:#241744}
 .boostMeter svg{width:clamp(16px,1.52vw,28px)}
-.boostMeter svg:nth-child(n+3):not(.empty){fill:#74efff;stroke:#cffbff}
-.boostMeter svg:nth-child(n+3).empty{stroke:#578a9d;fill:#22334b}
 .result small{line-height:1.55;letter-spacing:.015em;text-transform:none;font-size:13px}
 .result .earned{color:#8feaff}
 @media(max-width:900px){.boostMeter svg{width:15px}.boostMeter>div{gap:1px}}
-@media(max-width:660px){.multi .boostMeter>div{display:grid;grid-template-columns:repeat(2,1fr);gap:0 2px}.multi .boostMeter svg{width:14px}}
 @media(max-width:400px){.result{gap:6px}.result small{font-size:11px}.result .key{width:25px;font-size:16px}.result b{font-size:18px}}
 
 /* Each count lives over the verge so the lane and its obstacles stay clear. */
@@ -220,8 +216,6 @@ input{display:block;width:100%;accent-color:var(--sun);margin:10px 0}
 .duration{gap:7px;white-space:nowrap;font-size:15px;color:var(--sun)}
 .duration svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .boostMeter .stock{font-size:clamp(14px,1.8vw,22px);color:#ffdc52;font-variant-numeric:tabular-nums}
-.boostMeter.loaded>div{display:flex;gap:4px}
-.boostMeter.loaded svg:not(:first-child){display:none}
 .result b{white-space:nowrap}
 #timer{white-space:nowrap}
 @media(max-width:980px){
@@ -253,3 +247,14 @@ input{display:block;width:100%;accent-color:var(--sun);margin:10px 0}
   .result small{font-size:10px}
   .result b{font-size:16px}
 }
+
+.boosting .speed b {text-shadow:0 0 14px #51dcff70}
+.airborne .speed b,.airborne .msg {color:#ffe27a}
+.tag.jumpTag {color:#281c04;background:#ffe27a}
+
+.boostMeter>div{display:flex;align-items:center;gap:4px}
+.boostMeter .stock{font-size:clamp(14px,1.55vw,21px);color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.boosting .boostMeter svg{fill:#63efff;stroke:#dcffff;filter:drop-shadow(0 0 4px #10bdff)}
+.boosting .boostMeter .stock{color:#74f1ff}
+@media(max-width:660px){.multi .boostMeter>div{gap:2px}.multi .boostMeter svg{width:12px}.multi .boostMeter .stock{font-size:12px}}
+#hints span:last-child i{border-radius:0;background:#62eaff;box-shadow:none;width:12px;height:17px;clip-path:polygon(47% 0,100% 0,63% 41%,98% 41%,12% 100%,36% 55%,0 55%)}

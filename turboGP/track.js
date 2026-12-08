@@ -254,6 +254,7 @@ function makeRoadItem(kind){
 const oilSprite=makeRoadItem('oil'),turboSprite=makeRoadItem('turbo');
 const bumpSprite=makeBump();
 const period=1800,ppm=18;
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 function paint(canvas,car,vertical,base,road,showGrid){
  const {w,h,dpr,scale}=canvas._size;
  if(!w||!h)return;
@@ -332,6 +333,20 @@ function paint(canvas,car,vertical,base,road,showGrid){
      c.restore()
    }
  }
+ // Roadside streaks follow distance, not frame rate. Keep both lanes clear.
+ if(car.powered && !reduceMotion.matches && car.gain>0){
+   const strength=Math.min(1,car.gain/65),edge=width/2;
+   c.save();c.globalAlpha=.68*strength;
+   for(const side of [-1,1])for(let i=0;i<9;i++){
+     const x=side*(123+(edge-126)*((i*37+7)%91)/91);
+     const span=height+180;
+     const y=((car.x*meters*(2.2+i*.14)+i*137+side*32+span)%span)-110;
+     const len=(42+(i%4)*19)*(car.flying?1.48:1)*strength;
+     const color=i%3===0?'#ecffff':car.flying?'#fff095':'#65eaff';
+     stroke(x,y,x,y+len,1.4+(i%3)*.65,color);
+   }
+   c.restore()
+ }
  const crossing=car.crossing;
  if(crossing?.hit&&crossing.type==='turbo'&&car.t-crossing.at<.62){
    const u=(car.t-crossing.at)/.62;
@@ -365,11 +380,11 @@ function paint(canvas,car,vertical,base,road,showGrid){
    c.translate(-3*lift,car.flying?-21*lift:-12*lift);c.scale(1+.19*lift,1+.17*lift-.055*lift*Math.abs(1-2*progress));
    c.rotate(.036*lift*(1-2*progress));
  }
- if(car.boost){
+ if(car.powered){
    // Exhaust plumes follow the car, including its yaw during a lane change.
    c.save();c.globalCompositeOperation='lighter';
    for(let s of [-1,1]){
-     const x=14*s,len=46+6*Math.sin(car.t*38+s)+4*Math.cos(car.t*23);
+     const x=14*s,len=(car.flying?84:60)+6*Math.sin(car.t*38+s)+4*Math.cos(car.t*23);
      const glow=c.createLinearGradient(x,51,x,57+len);
      glow.addColorStop(0,'#defcff');glow.addColorStop(.14,'#53ebff');
      glow.addColorStop(.42,'#159bffbc');glow.addColorStop(1,'#335aff00');

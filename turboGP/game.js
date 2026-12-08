@@ -42,18 +42,40 @@ function configure(){
     saveSettings();closePanel();build()
   }
 }
-const boostMeter='<div class="boostMeter"><small>Turbo</small><div>'+('<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M13 1h9l-7 11h7L5 29l4-13H2Z"/></svg>'.repeat(4))+'<span class="stock" hidden></span></div></div>';
+const boostMeter='<div class="boostMeter"><small>Turbot</small><div><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M13 1h9l-7 11h7L5 29l4-13H2Z"/></svg><span class="stock">0/6</span></div></div>';
 const models=['Sportti','Formula','Maasturi'];
 const choosing=()=>phase==='garage'||phase==='quiet';
 let garageResume=false,readyFor=0;
 // A separate input clock keeps time spent browsing out of the race.
-// Reuse the same Piccolo onset, release and held-note timing as the cars.
-class GarageInput extends Car{
+// Duration is used only for choosing a car, never for driving.
+class GarageInput {
   constructor(id){
-    super(id,settings,[],level);
-    this.model=id;this.locked=false;
+    this.t=0;this.settings=settings;this.model=id;this.locked=false;
+    this.cancel();
   }
-  down(){if(!this.locked)super.down()}
+  cancel(){this.start=null;this.action='';this.blocked=false;this.micLast=null;this.quiet=null}
+  down(){
+    if(this.locked||this.blocked||this.start!==null)return;
+    this.start=this.t;this.action='pending';
+  }
+  sound(on,now,since,last){
+    if(this.blocked){
+      if(on)this.quiet=null;
+      else if(this.quiet==null)this.quiet=now;
+      else if(now-this.quiet>=100)this.blocked=false;
+      return;
+    }
+    if(!on){
+      if(this.start!==null)this.up(Math.max(0,this.micLast-this.micStart)/1000);
+      return;
+    }
+    if(this.start===null){
+      this.down();if(this.start===null)return;
+      this.micStart=since??now;
+    }
+    this.micLast=last??now;
+    this.held((this.micLast-this.micStart)/1000);
+  }
   held(age){
     if(this.action==='pending'&&age>=this.settings.hold){
       this.action='selected';this.locked=true
@@ -160,7 +182,7 @@ function build(){
       '<div class="hud"><span class="key">'+names[id]+'</span><div class="speed"><b>0</b><small>km/h</small></div>'+boostMeter+'<div class="rev">'+('<i></i>'.repeat(18))+'</div><div class="msg"></div></div>';
     tracks.append(el);
     const q=s=>el.querySelector(s);
-    const lane={id,el,car:new Car(id,settings,course,level),canvas:q('canvas'),rank:q('.rank'),countFace:q('.lastTen'),countText:q('.lastTen b span'),road:0,tag:q('.tag'),lights:q('.signal'),finish:q('.finish'),msg:q('.msg'),meter:q('.boostMeter'),stock:q('.stock'),bolts:el.querySelectorAll('.boostMeter svg'),speed:q('.speed b'),bars:Array.from(el.querySelectorAll('.rev i')),keys:new Set()};
+    const lane={id,el,car:new Car(id,settings,course,level),canvas:q('canvas'),rank:q('.rank'),countFace:q('.lastTen'),countText:q('.lastTen b span'),road:0,tag:q('.tag'),lights:q('.signal'),finish:q('.finish'),msg:q('.msg'),meter:q('.boostMeter'),stock:q('.stock'),speed:q('.speed b'),bars:Array.from(el.querySelectorAll('.rev i')),keys:new Set()};
     createGarage(lane);
     lanes.push(lane);
     el.onpointerdown=e=>{
@@ -222,8 +244,10 @@ function cameras(){
       if(o===l)continue;
       const diff=compareCars(a,o.car);
       if(diff<0)place++;else if(diff===0)tied=true;
-      lead+=a.done||o.car.done?Math.sign(diff):.7*Math.tanh(diff/7)+.3*Math.tanh(diff/24);
+      lead+=a.done||o.car.done?Math.sign(diff):Math.tanh(diff/24);
     }
+    // 2 * 4.5 * 18 / (24 * 7.5) < 1. Even at a dead heat the rising
+    // car cannot cancel its own extra road speed by moving up the screen.
     const target=n>1?lead*4.5/(n-1):0;
     // Near the finish a virtual gap replaces the physical one. Ease only
     // this transition, so ordinary overtakes and ties follow the exact order.
@@ -278,29 +302,25 @@ function draw(force=false){
   for(const l of lanes){
     const a=l.car;
     finishClock(l,run);
-    if(force||l.wasStopped!==a.stopped||l.lastSide!==a.lateral||l.lastBoost!==a.boost||l.lastBounce!==a.bounceHeight||l.lastX!==a.x||l.lastHeight!==l.height||l.lastRoad!==l.road||l.lastAction!==a.action){
+    if(force||l.wasStopped!==a.stopped||l.lastSide!==a.lateral||l.lastBoost!==a.boost||l.lastBounce!==a.bounceHeight||l.lastX!==a.x||l.lastHeight!==l.height||l.lastRoad!==l.road){
       const xy=TrackArt.paint(l.canvas,a,l.height,l.base,l.road,l.showGrid);
       if(xy)l.rank.style.transform='translate3d('+xy.x+'px,'+xy.y+'px,0) translate(-50%,-50%)';
-      l.wasStopped=a.stopped;l.lastSide=a.lateral;l.lastBoost=a.boost;l.lastBounce=a.bounceHeight;l.lastRoad=l.road;l.lastX=a.x;l.lastHeight=l.height;l.lastAction=a.action
+      l.wasStopped=a.stopped;l.lastSide=a.lateral;l.lastBoost=a.boost;l.lastBounce=a.bounceHeight;l.lastRoad=l.road;l.lastX=a.x;l.lastHeight=l.height
     }
     set(l.speed,String(a.done&&!a.stopped?Math.max(1,Math.round(a.speed)):Math.round(Math.abs(a.speed))));
     if(l.meter){
-      if(l.remaining!==a.charges){
-        l.remaining=a.charges;
-        l.meter.setAttribute('aria-label','Turboja jäljellä '+a.charges);
-        l.meter.classList.toggle('loaded',a.charges>4);
-        l.stock.hidden=a.charges<=4;
-        if(!l.stock.hidden)set(l.stock,'×'+a.charges);
-        l.bolts.forEach((v,i)=>v.classList.toggle('empty',i>=a.charges))
+      if(l.picked!==a.collected.size){
+        l.picked=a.collected.size;
+        const total=a.course.length?a.course.filter(item=>item.type==='turbo').length:6;
+        set(l.stock,l.picked+'/'+total);
+        l.meter.setAttribute('aria-label','Kerätyt turbot '+l.picked+' / '+total);
       }
-      l.el.classList.toggle('boosting',a.boost)
+      l.el.classList.toggle('boosting',a.powered);
+      l.el.classList.toggle('airborne',a.flying)
     }
     const active=a.start!==null;
-    l.el.classList.toggle('slowdown',a.danger);
+    l.el.classList.toggle('slowdown',a.danger&&!a.flying);
     l.el.classList.toggle('active',active);
-    const age=a.micLast!=null?(a.micLast-a.micStart)/1000:a.t-a.start;
-    const fill=active?clamp(age/settings.hold*100,0,100):0;
-    if(l.fill!==fill){l.el.style.setProperty('--hold',fill+'%');l.fill=fill}
     const bars=Math.round(clamp(a.boost?a.turboLeft/TURBO_SECONDS:a.speed/a.cruise,0,1)*18);
     if(l.barsOn!==bars){l.bars.forEach((v,i)=>v.classList.toggle('on',i<bars));l.barsOn=bars}
     const green=run&&clock<.55&&!a.done;
@@ -314,7 +334,6 @@ function draw(force=false){
     l.finish.hidden=!a.done||n>1;
     if(a.done&&!l.finish.innerHTML)l.finish.innerHTML='Maali!<small>'+fmt(a.total)+'</small>';
     let hint=counting?'Odota vihreää':playing?a.message():'';
-    if(method==='manual')hint=hint.replace('Lyhyt ääni','Napauta').replace('Pitkä ääni','Pidä pohjassa').replace('Ääni soi','Painettu');
     set(l.msg,hint);
   }
   set($('#timer'),fmt(raceTime()));
@@ -329,8 +348,8 @@ function layout(home){
   $('#pauseBtn').disabled=phase==='opening';
   {
     const buttons=lanes.map(l=>names[l.id]).join(' · ');
-    const micText=phase==='count'?'Odota vihreää. Auto lähtee itsestään.':'Lyhyt ääni vaihtaa kaistaa. Pitkä ääni käynnistää turbon.';
-    $('#control').innerHTML=method==='mic'?icon('mic')+micText:icon('keys')+buttons+' tai kosketus. Napauta vaihtaaksesi kaistaa, pidä pohjassa turboa varten.';
+    const micText=phase==='count'?'Odota vihreää. Auto lähtee itsestään.':'Soita kerran, niin kaista vaihtuu heti. Salamamerkistä saat turbon.';
+    $('#control').innerHTML=method==='mic'?icon('mic')+micText:icon('keys')+buttons+' tai kosketus. Napauta vaihtaaksesi kaistaa. Salamamerkki käynnistää turbon.';
   }
 }
 function dispose(){
@@ -407,7 +426,7 @@ function results(){
   cars.forEach((a,i)=>{
     const place=1+cars.findIndex(b=>fmt(b.total)===fmt(a.total));
     const bumps=a.course.filter(x=>x.type==='bump').length,bonuses=a.course.filter(x=>x.type==='turbo').length;
-    html+='<div class="result" data-car="'+a.id+'">'+(cars.length>1?place+'.':'')+'<span class="key">'+names[a.id]+'</span>'+'<small>Töyssyt ilman hidastusta '+(bumps-a.hits)+'/'+bumps+'<br>Hypyt '+a.jumps+' · Luistot '+a.skids+'<br><span class="earned">Lisäturbot '+a.collected.size+'/'+bonuses+'</span></small>'+'<b>'+fmt(a.total)+'</b></div>'
+    html+='<div class="result" data-car="'+a.id+'">'+(cars.length>1?place+'.':'')+'<span class="key">'+names[a.id]+'</span>'+'<small>Töyssyt ilman hidastusta '+(bumps-a.hits)+'/'+bumps+'<br>Hypyt '+a.jumps+' · Luistot '+a.skids+'<br><span class="earned">Turbot '+a.collected.size+'/'+bonuses+'</span></small>'+'<b>'+fmt(a.total)+'</b></div>'
   });
   dialog(html+'<div class="row"><button id="quit">Valikkoon</button><button class="gold" id="again">'+icon('reset')+'Uusi ajo</button></div>');
   $('#quit').onclick=home;$('#again').onclick=()=>begin(method)
@@ -448,7 +467,7 @@ function frame(now){
       const steps=Math.max(1,Math.ceil(dt*100));
       for(const [i,l] of lanes.entries()){
         const car=l.car,previousCrossing=car.crossing;
-        for(let j=0;j<steps;j++)car.advance(dt/steps,method==='manual');
+        for(let j=0;j<steps;j++)car.advance(dt/steps);
         if(car.crossing!==previousCrossing&&car.crossing.hit){
           RallySound.cue(car.crossing.type,(i-(lanes.length-1)/2)*.48)
         }
