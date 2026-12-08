@@ -18,39 +18,60 @@ const AXLE=32/RACE_PPM,SWITCH_TIME=.18,FLIGHT=36;
 const NOTE_GAP_MS=180;
 const paceAt=(x,level)=>level.base+6*clamp(x/level.distance,0,1)**2;
 function raceCourse(level=LEVELS[0],random=Math.random){
-  const road=[],span=level.distance/3;
-  const shift=()=>Math.floor(random()*15)-7;
-  const sign=()=>random()<.5?1:-1;
-  let previous='';
+  const road=[],span=level.distance/3,pace=level.base/3.6;
+  let lane=-1;
   for(let section=0;section<3;section++){
-    const start=span*section,finish=start+span;
-    const luckySide=sign(),rampSide=-luckySide;
-    let early=random()<.5;
-    if(previous===luckySide+':'+early)early=!early;
-    previous=luckySide+':'+early;
-    const openingSide=section===0?-1:sign();
-    const first=Math.round(start+span*.206)+shift();
-    const second=Math.round(start+span*.583)+shift();
-    const lucky=early?first:second,ramp=early?second:first;
-    const last=Math.round(finish-(section===2?108:span*.135))+shift();
-    function put(at,type,side,role){road.push(Object.freeze({at,type,side,role,section}))}
-    // Spread groups over the course, keeping the interactions inside each group.
-    put(Math.round(start+span*.08)+shift(),'bump',openingSide,'opening');
-    put(lucky,'oil',luckySide,'lucky');
-    put(lucky+32,'turbo',-luckySide,'chase');
-    put(lucky+80,'bump',-luckySide,'chase');
-    put(Math.round(start+span*.435)+shift(),'bump',-openingSide,'middle');
-    put(ramp,'bump',rampSide,'ramp');
-    put(ramp+20,'oil',rampSide,'trap');
-    put(ramp+70,'bump',-rampSide,'trap');
-    const role=section===2?'final':'chase';
-    // Two lightning signs per section. Put the first two end-of-section
-    // boosts before the oil ramps; keep the last boost for the finish.
-    if(section<2)put(ramp-48,'turbo',rampSide,'rampBoost');
-    else put(last,'turbo',luckySide,role);
-    put(last+48,'bump',luckySide,role)
+    const final=section===2;
+    const [a,b]=random()<.5?['lucky','ramp']:['ramp','lucky'];
+    // Spread the driving decisions across the whole section. Keep each jump,
+    // slick and turbo sequence together, with room to react after landing.
+    const groups=['opening',a,'middle',b,final?'final':'exit'];
+    const lengths={lucky:80,ramp:final?70:118,final:48};
+    const counts=final?[2,2,2,2,0]:random()<.5?[2,1,2,2,1]:[2,2,1,2,1];
+    const start=span*section+pace*(section===0?2.36:1.42);
+    const end=span*(section+1)-(final?Math.max(60,pace*2.1):pace*1.42);
+    const space=(end-start-groups.reduce((sum,g)=>sum+(lengths[g]||0),0))/12;
+    let pos=start,k=0;
+    function put(at,type,side,role){road.push(Object.freeze({at:Math.round(at),type,side,role,section}))}
+    function next(){
+      const jitter=k>0&&k<12?(random()-.5)*space*.14:0;
+      const at=pos+jitter;
+      pos+=space;k++;return at
+    }
+    for(const [i,group] of groups.entries()){
+      const at=next();
+      if(group==='lucky'){
+        // Both approaches work, with or without the slide.
+        if(random()<.5)lane=-lane;
+        put(at,'oil',-lane,'lucky');
+        put(at+32,'turbo',lane,'chase');
+        put(at+80,'bump',lane,'chase');
+      }else if(group==='ramp'){
+        lane=-lane;
+        const ramp=at+(final?0:48);
+        if(!final)put(at,'turbo',lane,'rampBoost');
+        else lane=-lane;
+        put(ramp,'bump',lane,'ramp');
+        put(ramp+20,'oil',lane,'trap');
+        put(ramp+70,'bump',-lane,'trap');
+      }else if(group==='final'){
+        lane=-lane;
+        put(at,'turbo',lane,'final');
+        put(at+48,'bump',lane,'final');
+      }else{
+        if(i===0||random()<.68)lane=-lane;
+        put(at,'bump',-lane,group);
+      }
+      pos+=lengths[group]||0;
+      for(let j=0;j<counts[i];j++){
+        // Adjacent notes always make a slalom. A single note or the start
+        // of a pair sometimes stays on the safe line to give a breathing gap.
+        if(j||group==='lucky'||group==='ramp'||random()<.64)lane=-lane;
+        put(next(),'note',lane,'melody');
+      }
+    }
   }
-  return Object.freeze(road.sort((a,b)=>a.at-b.at))
+  return Object.freeze(road)
 }
 class Car {
   constructor(id,settings,course=[],level=LEVELS[0]){
@@ -58,6 +79,7 @@ class Car {
     Object.assign(this,{id,settings,x:0,speed:0,t:0,done:false,stopped:false,runout:0,course});
     this.jumps=0;this.oilJumps=0;this.luckySlides=0;
     this.secondsLeft=11;this.nextEstimate=0;this.changedAt=-Infinity;
+    this.notes=0;this.noteTotal=course.filter(o=>o.type==='note').length;this.takenNotes=new Set();
     this.cursor=0;this.collected=new Set();this.skids=0;this.bounce=null;this.crossing=null;this.hits=0;
     this.side=-1;this.lateral=-1;this.turn=null;this.tilt=0;
     this.boostUntil=0;this.slowUntil=0;
@@ -70,7 +92,7 @@ class Car {
   get nextItem(){return this.course[this.cursor]}
   get itemDistance(){return (this.nextItem?.at??Infinity)-this.x-AXLE}
   get warning(){return !this.done&&this.itemDistance<=(this.nextItem?.role==='ramp'?53:47)}
-  get danger(){return this.warning&&this.nextItem.type!=='turbo'&&this.side===this.nextItem.side}
+  get danger(){return this.warning&&this.nextItem.type!=='turbo'&&this.nextItem.type!=='note'&&this.side===this.nextItem.side}
   get turboLeft(){return Math.max(0,this.boostUntil-this.t)}
   get boost(){return this.turboLeft>0&&!this.done}
   get cruise(){return paceAt(this.x,this.level)}
@@ -148,6 +170,10 @@ class Car {
     }
     this.crossing={at:this.t,hit,type,role:item.role};
     if(!hit)return;
+    if(type==='note'){
+      this.takenNotes.add(item);this.notes=this.takenNotes.size;
+      return
+    }
     if(type==='turbo'){
       this.collected.add(item);
       this.slowUntil=0;this.boostUntil=this.t+TURBO_SECONDS;
@@ -244,6 +270,7 @@ class Car {
     if(this.flying)return 'Hyppy! +'+(this.level.jump-this.level.turbo)+' km/h';
     if(c?.hit&&age<.62){
       if(c.type==='oil')return this.side===1?'Öljy! Luisto →':'← Luisto öljyllä!';
+      if(c.type==='note')return 'Kultanuotit '+this.notes+'/'+this.noteTotal;
       if(c.type==='turbo')return 'Turbo käynnistyi!';
       return 'Töyssy! Vauhti hidastui'
     }
@@ -252,6 +279,7 @@ class Car {
     }
     if(this.warning){
       const o=this.nextItem;
+      if(o.type==='note')return 'Kultanuotit '+this.notes+'/'+this.noteTotal;
       if(o.type==='oil'&&o.role==='lucky')return 'Luistolla turbolle';
       if(o.type==='oil'&&o.role==='trap')return 'Varo öljyä!';
       if(o.type==='turbo')return o.role==='final'?'Viimeinen turbo!':'Turbon takana töyssy';
@@ -259,7 +287,7 @@ class Car {
     }
     if(this.boost)return this.gain?'Turbo +'+this.gain+' km/h':'Turbo kiihtyy!';
     if(this.turn)return this.side===1?'Oikealle →':'← Vasemmalle';
-    if(c&&!c.hit&&c.type!=='turbo'&&age<.55)return 'Hieno väistö!';
+    if(c&&!c.hit&&c.type!=='turbo'&&c.type!=='note'&&age<.55)return 'Hieno väistö!';
     return metres(Math.ceil(this.dist))+' maaliin';
   }
   guidance(){
@@ -268,10 +296,15 @@ class Car {
     if(this.flying)return [c?.overOil?'Öljyn yli!':'HYPPY!','jumpTag'];
     if(c?.hit&&age<.52){
       if(c.type==='oil')return [c.role==='lucky'?'Onnenluisto!':'Öljyä!','oilTag'];
+      if(c.type==='note')return ['+1 nuotti','noteTag'];
       if(c.type==='turbo')return ['TURBO!','boostTag'];
     }
     if(this.warning){
       const item=this.nextItem;
+      if(item.type==='note'){
+        if(this.side===item.side)return ['Kerää nuotti','noteTag'];
+        return [item.side<0?'← Nuotti':'Nuotti →','noteTag']
+      }
       if(item.type==='turbo'){
         if(this.side===item.side)return ['Kerää turbo','boostTag'];
         return [item.side<0?'← Turbo':'Turbo →','boostTag']
@@ -285,7 +318,7 @@ class Car {
       }
       return [this.turn?'Vaihtuu…':'Kaista vapaa','go'];
     }
-    if(c&&age<.75&&!c.jump&&!c.overOil&&c.type!=='turbo')return c.hit?['Osuma','warn']:['Ohi!','go'];
+    if(c&&age<.75&&!c.jump&&!c.overOil&&c.type!=='turbo'&&c.type!=='note')return c.hit?['Osuma','warn']:['Ohi!','go'];
     return [this.boost?'TURBO':this.t<2.5?'Matkaan!':this.dist<116?'Loppusuora!':'Suora',this.boost?'boostTag':''];
   }
 }

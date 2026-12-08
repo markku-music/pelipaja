@@ -258,3 +258,6 @@ input{display:block;width:100%;accent-color:var(--sun);margin:10px 0}
 .boosting .boostMeter .stock{color:#74f1ff}
 @media(max-width:660px){.multi .boostMeter>div{gap:2px}.multi .boostMeter svg{width:12px}.multi .boostMeter .stock{font-size:12px}}
 #hints span:last-child i{border-radius:0;background:#62eaff;box-shadow:none;width:12px;height:17px;clip-path:polygon(47% 0,100% 0,63% 41%,98% 41%,12% 100%,36% 55%,0 55%)}
+
+.tag.noteTag{color:#291b09;background:linear-gradient(180deg,#fff1a7,#ffcf42);border-color:#fff2ad}
+.result .noteScore{color:#ffdc68;white-space:nowrap}

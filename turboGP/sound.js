@@ -123,9 +123,9 @@ const RallySound=(()=>{
  }
  // A short stereo cue for the player who hit the item. Group nearly
  // simultaneous crossings so a three-way tie has the same loudness.
- const cueTimes={oil:-Infinity,turbo:-Infinity};
+ const cueTimes={oil:-Infinity,turbo:-Infinity,note:-Infinity};
  function cue(type,pan){
-   if(!ctx||!effectLevel||volume()===0||!(type==='oil'||type==='turbo'))return;
+   if(!ctx||!effectLevel||volume()===0||!(type==='oil'||type==='turbo'||type==='note'))return;
    const now=ctx.currentTime;
    if(now-cueTimes[type]<.09)return;
    cueTimes[type]=now;
@@ -133,6 +133,18 @@ const RallySound=(()=>{
    let input=out;
    if(ctx.createStereoPanner){
      input=ctx.createStereoPanner();input.pan.value=pan;input.connect(out)
+   }
+   if(type==='note'){
+     // Quiet bell partials above Piccolo's detection range.
+     out.connect(master);
+     for(const [hz,amp] of [[1567.98,.058],[2349.32,.018]]){
+       const o=ctx.createOscillator(),g=ctx.createGain();
+       o.frequency.value=hz;g.gain.setValueAtTime(0,now);
+       g.gain.linearRampToValueAtTime(microphone?amp*.65:amp,now+.006);
+       g.gain.exponentialRampToValueAtTime(.00005,now+.21);
+       o.connect(g);g.connect(input);play(o);o.stop(now+.23)
+     }
+     return
    }
    if(type==='oil'){
      const id=epoch;
@@ -163,7 +175,7 @@ const RallySound=(()=>{
  }
  function start(cars,mic){
    stop();if(!ctx)return;
-   cueTimes.oil=cueTimes.turbo=-Infinity;
+   cueTimes.oil=cueTimes.turbo=cueTimes.note=-Infinity;
    microphone=mic;
    motorBus=ctx.createGain();motorBus.gain.value=engineLevel*(mic?.58:1);
    // A steep low pass keeps the motor away from Piccolo's G, A and H.

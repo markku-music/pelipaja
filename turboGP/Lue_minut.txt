@@ -1,4 +1,4 @@
-TurboGP! 1.14  •  1–3 pelaajaa
+TurboGP! 1.15  •  1–3 pelaajaa
 
 Pura ZIP-paketti ja avaa turboGP/index.html selaimessa tai siirrä koko
 turboGP-kansio Pelipajaan. iPadilla avaa peli Safarissa HTTPS-osoitteesta.
@@ -43,12 +43,17 @@ KAISTAKISA – RADALLA
 • Autot lähtevät vihreällä vasemmalta kaistalta ja kiihtyvät automaattisesti.
   Vauhti kasvaa hieman loppua kohti. Kaikilla pelaajilla on sama rata.
 • Kilpailu koostuu kolmesta yhtäjaksoisesta osuudesta. Kullakin osuudella on
-  kuusi töyssyä, kaksi öljyläikkää ja kaksi turbomerkkiä. Esteiden kaistat
+  kuusi töyssyä, kaksi öljyläikkää, kaksi turbomerkkiä ja kahdeksan
+  kultanuottia. Esteiden kaistat
   ja järjestys arvotaan. Osuuksien välissä ei ole pysähdyksiä.
 • Kaistanvaihto alkaa heti oman sävelen tunnistuksesta ja kestää 0,18 s.
   Yksi puhallus vaihtaa kaistaa kerran, vaikka ääni jatkuisi pitkään.
   Jätä puhallusten väliin lyhyt tauko. Kesken vaihdon alkanut ääni ei
   käännä autoa takaisin.
+• Kerää kultanuotteja vaihtamalla kaistaa. Kuulet pienen kilahduksen,
+  kun saat nuotin. Jokainen voi kerätä omat 24 nuottiaan. Nuotin ohittaminen
+  ei hidasta autoa. Tuloksissa näkyy oma nuottisaalis, ja kisan voittaa
+  ensimmäisenä maaliin tullut auto.
 • Jos osut töyssyyn, auto pomppaa, hidastuu hetkeksi ja kiihdyttää taas
   automaattisesti. Jos turbo on päällä, töyssy toimii hyppyrinä.
 • Öljyläikän tunnistaa vaaleasta pisarasta. Öljy luistattaa auton toiselle
@@ -90,7 +95,7 @@ vaikuttavat ohjaukseen, hiljennä niitä tai siirrä mikrofoni kauemmas kaiuttim
 
 ÄÄNILÄHTEET
 Kaikki äänet sisältyvät peliin ja toimivat ilman verkkoyhteyttä.
-Moottori, lähtömerkit, tikitys ja turbomerkin ääni tuotetaan selaimessa.
+Moottori, lähtömerkit, tikitys sekä nuotti- ja turboäänet tuotetaan selaimessa.
 Rengasääni ja katsomoäänet ovat muokattuja otteita Freesoundin äänitteistä.
 Kaikki kolme äänitettä on julkaistu CC0 1.0 -ehdoin.
 https://creativecommons.org/publicdomain/zero/1.0/

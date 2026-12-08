@@ -426,7 +426,7 @@ function results(){
   cars.forEach((a,i)=>{
     const place=1+cars.findIndex(b=>fmt(b.total)===fmt(a.total));
     const bumps=a.course.filter(x=>x.type==='bump').length,bonuses=a.course.filter(x=>x.type==='turbo').length;
-    html+='<div class="result" data-car="'+a.id+'">'+(cars.length>1?place+'.':'')+'<span class="key">'+names[a.id]+'</span>'+'<small>Töyssyt ilman hidastusta '+(bumps-a.hits)+'/'+bumps+'<br>Hypyt '+a.jumps+' · Luistot '+a.skids+'<br><span class="earned">Turbot '+a.collected.size+'/'+bonuses+'</span></small>'+'<b>'+fmt(a.total)+'</b></div>'
+    html+='<div class="result" data-car="'+a.id+'">'+(cars.length>1?place+'.':'')+'<span class="key">'+names[a.id]+'</span>'+'<small>Töyssyt ilman hidastusta '+(bumps-a.hits)+'/'+bumps+'<br>Hypyt '+a.jumps+' · Luistot '+a.skids+'<br><span class="earned">Turbot '+a.collected.size+'/'+bonuses+'</span> · <span class="noteScore">Nuotit '+a.notes+'/'+a.noteTotal+'</span></small>'+'<b>'+fmt(a.total)+'</b></div>'
   });
   dialog(html+'<div class="row"><button id="quit">Valikkoon</button><button class="gold" id="again">'+icon('reset')+'Uusi ajo</button></div>');
   $('#quit').onclick=home;$('#again').onclick=()=>begin(method)

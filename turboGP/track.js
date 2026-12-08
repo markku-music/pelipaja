@@ -253,6 +253,27 @@ function makeRoadItem(kind){
 }
 const oilSprite=makeRoadItem('oil'),turboSprite=makeRoadItem('turbo');
 const bumpSprite=makeBump();
+const noteSprite=(()=>{
+ const tile=document.createElement('canvas');tile.width=tile.height=300;
+ const g=tile.getContext('2d');g.scale(3,3);g.translate(50,50);
+ function disk(r,fill,y=0){
+   g.beginPath();g.arc(0,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill()
+ }
+ const halo=g.createRadialGradient(0,0,31,0,0,50);
+ halo.addColorStop(0,'#ffb30096');halo.addColorStop(1,'#ffc50000');disk(50,halo);
+ disk(36,'#4e2906',3);disk(35,'#c27b04',2);disk(35,'#fff2bb');
+ const rim=g.createLinearGradient(-18,-31,17,28);
+ ['#fff8cb','#ffcd32','#dc8605','#fff497'].forEach((col,i)=>rim.addColorStop(i/3,col));
+ disk(33.5,rim);disk(29.8,'#b0740d');
+ const face=g.createLinearGradient(-10,-27,10,26);
+ face.addColorStop(0,'#fff9a7');face.addColorStop(.52,'#ffdc42');face.addColorStop(1,'#ffb410');
+ disk(28,face);
+ g.rotate(.12);g.fillStyle='#422504';g.beginPath();g.ellipse(-6,11,10.8,7.8,-.4,0,2*Math.PI);g.fill();
+ g.fillRect(.3,-20,4.4,31);
+ g.beginPath();g.moveTo(4,-20);g.bezierCurveTo(8,-10,24,-10,13,6);g.bezierCurveTo(16,-4,8,-3,3,-7);g.closePath();g.fill();
+ g.fillStyle='#fffef1';g.fill(new Path2D('M-25 -37 L-22 -28 L-13 -25 L-22 -22 L-25 -13 L-28 -22 L-37 -25 L-28 -28 Z'));
+ return tile
+})();
 const period=1800,ppm=18;
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 function paint(canvas,car,vertical,base,road,showGrid){
@@ -308,6 +329,13 @@ function paint(canvas,car,vertical,base,road,showGrid){
    for(const item of car.course){
      const y=Y(item.at),x=item.side*LANE_HALF;
      if(y< -120||y>height+65)continue;
+     if(item.type==='note'){
+       if(!car.takenNotes.has(item)){
+         const size=104+(reduceMotion.matches?0:3*Math.sin(car.t*5));
+         c.drawImage(noteSprite,x-size/2,y-size/2,size,size)
+       }
+       continue
+     }
      if(item.type==='turbo'){
        if(!car.collected.has(item)){
          const size=120+4*Math.sin(car.t*5);
@@ -348,6 +376,17 @@ function paint(canvas,car,vertical,base,road,showGrid){
    c.restore()
  }
  const crossing=car.crossing;
+ if(!reduceMotion.matches&&crossing?.hit&&crossing.type==='note'&&car.t-crossing.at<.5){
+   const u=(car.t-crossing.at)/.5;
+   c.save();c.globalAlpha=1-u*u;
+   for(let j=0;j<12;j++){
+     const a=j*Math.PI/6+.22*u,r=33+u*(56+j%3*8);
+     const x=shiftX+r*Math.cos(a),y=cy-23+r*Math.sin(a)-35*u;
+     const radius=(1-u)*5+1;
+     circle(x,y,radius,j%2?'#ffcd36':'#fff6bb')
+   }
+   c.restore()
+ }
  if(crossing?.hit&&crossing.type==='turbo'&&car.t-crossing.at<.62){
    const u=(car.t-crossing.at)/.62;
    c.save();c.globalAlpha=(1-u)*.9;
