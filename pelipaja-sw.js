@@ -1,7 +1,7 @@
 /* Pelipajan etusivu. Vaihda versiotunnusta, kun julkaiset uuden ulkoasun. */
 const base = new URL('./', self.location.href);
 const prefix = 'pelipaja:' + base.pathname + ':';
-const cacheName = prefix + '2';
+const cacheName = prefix + '3';
 const shell = ['./index.html', './manifest.webmanifest', './kuvakkeet/pelipaja-32.png',
   './kuvakkeet/pelipaja-180.png', './kuvakkeet/pelipaja-192.png',
   './kuvakkeet/pelipaja-512.png', './kuvakkeet/pelipaja-maskable-512.png'];
