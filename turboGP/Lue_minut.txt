@@ -1,0 +1,117 @@
+TurboGP! 1.12  •  1–3 pelaajaa
+
+Pura ZIP-paketti ja avaa turbogp/index.html selaimessa tai siirrä koko
+turbogp-kansio Pelihalliin. iPadilla avaa peli Safarissa HTTPS-osoitteesta.
+Macilla voi käyttää myös erillistä yhden tiedoston HTML-versiota. Jos selain
+estää mikrofonin paikallisessa tiedostossa, käytä HTTPS-sivua tai localhostia.
+
+Valitse pelaajat
+Valitse aluksi 1, 2 tai 3 pelaajaa. H-, A- ja G-painikkeet kytkevät
+säveliä mukaan tai pois. Jokaisella soittajalla on
+oma tie ja oma sävel. Punainen H = h², sininen A = a² ja keltainen G = g²
+(sopraanonokkahuilu). Kaikki voivat soittaa samanaikaisesti.
+Piccolo kuuntelee kolmea säveltä samasta mikrofonista. A = 440 Hz.
+Ääntä ei tallenneta eikä lähetetä verkkoon.
+
+Pelaa mikrofonilla
+Salli mikrofonin käyttö. Odota aluksi hiljaa, kun Piccolo mittaa huoneen
+pohjakohinan. Jätä eri puhallusten väliin tauko.
+Oletuksena pitkä ääni tunnistetaan 0,40 sekunnin kohdalla. Voit muuttaa
+rajaa yläreunan säädinkuvakkeesta.
+
+Kokeile käsin
+Paina oman auton pelialuetta tai käytä näppäintä H, A tai G. Lyhyt napautus
+vastaa lyhyttä ääntä ja pitkä painallus pitkää ääntä.
+
+KAISTAKISA – AUTON VALINTA
+• Soita omaa säveltäsi lyhyesti vaihtaaksesi autoa. Vaihtoehtoina ovat
+  Sportti, Formula ja Maasturi. Kaikki ovat yhtä nopeita. Jokainen saa
+  valita vapaasti, vaikka kaikki haluaisivat saman mallin.
+• Vahvista valintasi pitkällä äänellä. Vahvistus ei kuluta turboa.
+  Näytössä lukee Valmis. Kun kaikki ovat valmiita, lähtölaskenta alkaa.
+• Voit myös napauttaa haluamaasi pienoiskuvaa ja painaa Valitse.
+  Lähtöön-painike käynnistää lähtölaskennan heti nykyisillä autoilla.
+
+VAIKEUSTASOT
+Valitse kaikille yhteinen taso ennen kilpailua. Ajo kestää keskimäärin
+noin kaksi minuuttia. Aika riippuu väistöistä, osumista ja turbojen käytöstä.
+Helppo      2 700 m     80–86 km/h     turbo 130 km/h
+Keskitaso   3 350 m   100–106 km/h     turbo 150 km/h
+Vaikea      4 000 m   120–126 km/h     turbo 170 km/h
+
+KAISTAKISA – RADALLA
+• Autot lähtevät vihreällä vasemmalta kaistalta ja kiihtyvät automaattisesti.
+  Vauhti kasvaa hieman loppua kohti. Kaikilla pelaajilla on sama rata.
+• Kilpailu koostuu kolmesta yhtäjaksoisesta osuudesta. Kullakin osuudella on
+  kuusi töyssyä, kaksi öljyläikkää ja kaksi turbomerkkiä. Esteiden kaistat
+  ja järjestys arvotaan. Osuuksien välissä ei ole pysähdyksiä.
+• Lyhyt ääni vaihtaa auton toiselle kaistalle äänen päättyessä. Keltainen
+  nuoli näyttää väistösuunnan. Vihreällä voit pysyä samalla kaistalla.
+  Kaistanvaihto vie hetken, joten soita ajoissa.
+• Jos osut töyssyyn, auto pomppaa, hidastuu hetkeksi ja kiihdyttää taas
+  automaattisesti. Jos turbo on päällä, töyssy toimii hyppyrinä.
+• Öljyläikän tunnistaa vaaleasta pisarasta. Öljy luistattaa auton toiselle
+  kaistalle vauhdin säilyessä. Kaistaa voi vaihtaa taas luiston jälkeen.
+• Aja sinisen salamamerkin yli, niin saat yhden lisäturbon varastoon.
+  Jokainen merkki on kerättävissä kerran jokaisella autolla. Myös turboa
+  käyttäessäsi voit kerätä uuden turbon. Voit säästää kaikki kahdeksan turboa.
+• Pitkä ääni käynnistää kahden sekunnin turbon.
+  Jokaisella on alussa kaksi turboa. Kirkkaat salamat näyttävät jäljellä
+  olevat käyttökerrat. Yli neljä turboa näytetään lukuna. Sininen palkki
+  näyttää jäljellä olevan turboajan.
+  Pitkän äänen voi lopettaa heti turbon sytyttyä. Voit vaihtaa kaistaa myös
+  turbon aikana uudella lyhyellä äänellä. Yhtäjaksoinen ääni kuluttaa vain
+  yhden turbon. Toinen pitkä ääni turbon jo käydessä ei kuluta seuraavaa.
+• Tauko säilyttää radan, autot ja turbot. Uusi ajo alkaa kahdella turbolla.
+• Auton vieressä näkyy sijoitus. Yksin johtavan numero on kultainen.
+  Tasatilanteessa autot näkyvät samalla korkeudella. Tuloksissa näkyvät
+  loppuajat, ilman hidastusta ohitetut töyssyt, hypyt, luistot ja lisäturbot.
+
+TEMPUT JA ANSAT
+• Onnenluisto vie suoraan toisen kaistan turbomerkille. Jos olet valmiiksi
+  turbomerkin kaistalla, pysy sillä. Molemmat reitit toimivat.
+• Turbonsaalistuksessa salamamerkin jälkeen on töyssy. Kerää merkki ja
+  vaihda kaistaa tai käytä pitkällä äänellä turbo hyppyyn.
+• Öljyansa vie auton töyssyn eteen. Soita heti luiston jälkeen lyhyt ääni.
+• Turbohyppy kantaa 36 metriä. Ennen öljyansaa on samalla kaistalla töyssy.
+  Käynnistä turbo ennen töyssyä, niin lennät öljyn yli. Ilmassa öljy ei luistata.
+• Loppusuoralla voit vielä kerätä turbon ja hypätä viimeisestä töyssystä.
+• Kummankin sarjan kaistat ja järjestys arvotaan. Jokaisessa kisassa on
+  samat viisi tilannetta ja kaikilla pelaajilla on samat mahdollisuudet.
+• Oma laskuri näyttää arvion viimeisistä kymmenestä sekunnista. Tulevia
+  puhalluksia tai osumia ei ennakoida. Numerot vaihtuvat vauhdin mukaan.
+  Yhteinen tikitys päättyy, kun ensimmäinen auto ylittää maaliviivan.
+
+PELIÄÄNET
+Kolme lyhyttä merkkiääntä seuraa punaisia lähtövaloja. Pidempi ja korkeampi
+ääni kuuluu, kun valot vaihtuvat vihreiksi. Moottorin ääni muuttuu vauhdin
+mukaan. Katsomo kuuluu lähtövaloista alkaen ja kannustus voimistuu hieman
+loppusuoralla. Yleisö hurraa kerran, kun ensimmäinen auto ylittää maaliviivan.
+Maaliviivan ylitys ratkaisee loppuajan ja sijoituksen. Jokainen auto jatkaa
+viivan yli jarruttaen. Tulokset näytetään viimeisenkin auton pysähdyttyä.
+Öljyläikällä renkaat vinkaisevat. Nouseva kilahdus kertoo lisäturbosta.
+
+Kaiutinpainike mykistää peliäänet. Mikrofoni toimii silti. Asetuksissa voit
+säätää peliäänten yleisvoimakkuutta sekä moottorin, tehosteiden, katsomon ja maalihurrauksen
+voimakkuuksia erikseen. Nolla mykistää kyseisen äänen. Mikrofonipelissä
+katsomon ääntä suodatetaan soittajien sävelten kohdalta. Jos peliäänet
+vaikuttavat ohjaukseen, hiljennä niitä tai siirrä mikrofoni kauemmas kaiuttimesta.
+
+ÄÄNILÄHTEET
+Kaikki äänet sisältyvät peliin ja toimivat ilman verkkoyhteyttä.
+Moottori, lähtömerkit, tikitys ja turbomerkin ääni tuotetaan selaimessa.
+Rengasääni ja katsomoäänet ovat muokattuja otteita Freesoundin äänitteistä.
+Kaikki kolme äänitettä on julkaistu CC0 1.0 -ehdoin.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Taustaääni · craigsmith · R08-38-Cheering Crowd at Sporting Event.wav
+https://freesound.org/people/craigsmith/sounds/486218/
+Leikattu, taajuuskorjattu, tasattu ja yhdistetty silmukaksi ristihäivytyksellä.
+
+Maalihurraus · D.jones · 19 Football Crowd - Reaction To Goal.flac
+https://freesound.org/people/D.jones/sounds/528799/
+Leikattu, taajuuskorjattu, tasattu ja häivytetty.
+
+Renkaiden vinkaisu · RutgerMuller · Tires Squeaking.aif
+https://freesound.org/people/RutgerMuller/sounds/104026/
+Leikattu, nopeutettu, suodatettu ja häivytetty.
