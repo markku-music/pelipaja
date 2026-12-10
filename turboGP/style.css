@@ -261,3 +261,7 @@ input{display:block;width:100%;accent-color:var(--sun);margin:10px 0}
 
 .tag.noteTag{color:#291b09;background:linear-gradient(180deg,#fff1a7,#ffcf42);border-color:#fff2ad}
 .result .noteScore{color:#ffdc68;white-space:nowrap}
+
+/* Return to Pelipaja, in the header flow to avoid overlapping controls. */
+#hallBtn{flex:none;min-height:38px;padding:0 12px;border-radius:999px;color:#fff6df;background:rgba(14,40,59,.9);border:1px solid rgba(238,211,154,.5);font:700 13px system-ui,sans-serif;letter-spacing:0;box-shadow:none;margin-right:5px;}
+@media(max-width:610px),(max-height:520px){#hallBtn{min-height:30px;padding:0 7px;font-size:11px;margin-right:2px;}}

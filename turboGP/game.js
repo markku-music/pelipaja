@@ -515,6 +515,7 @@ $('#sound').onclick=()=>{
 };
 updateSound();
 $('#grid').onclick=()=>{if(phase==='garage')startCountdown()};
+$('#hallBtn').onclick=()=>{ticket++;RallySound.stop();dispose();phase='home';location.href='../index.html'};
 $('#options').onclick=configure;$('#home').onclick=home;$('#pauseBtn').onclick=pause;
 $('#start').onclick=()=>begin('mic');$('#demo').onclick=()=>begin('manual');
 modal.addEventListener('cancel',e=>{e.preventDefault();if(phase==='paused')return;if(phase==='opening'||phase==='results')home();else closePanel()});
