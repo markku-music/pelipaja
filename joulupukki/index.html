@@ -4820,6 +4820,28 @@ function analyzeHarmonicControl(){
     concentration:harmonicConcentration(spectrum,best.hz)
   };
 }
+function analyzeLearnedSingleControl(){
+  const spectrum=harmonicSpectrumFromAnalyser();
+  if(!spectrum||!trainedControlRef)return null;
+  const ref=trainedControlRef.f0;
+  const hz=yin(timeData,ctx.sampleRate);
+  if(hz&&withinSinglePitchTolerance(hz,ref)){
+    const e=hsEvaluateCandidate(hz,spectrum);
+    return {hz,midi:midiFromFrequency(hz),support:e.support,matches:e.matches,
+      concentration:harmonicConcentration(spectrum,hz)};
+  }
+  // Mixed audio: look for the learned fundamental, not the loudest sound.
+  const fundamental=hsFindPeakNear(spectrum,ref,SINGLE_TOLERANCE_CENTS);
+  if(!fundamental||!withinSinglePitchTolerance(fundamental.hz,ref))return null;
+  const f=fundamental.hz;
+  const e=hsEvaluateCandidate(f,spectrum);
+  const concentration=harmonicConcentration(spectrum,f);
+  const harmonic=hsFindPeakNear(spectrum,2*f,32);
+  if(!harmonic||Math.abs(harmonic.cents)>32||e.matches<2||e.support<.12||
+     concentration<.45||fundamental.mag/spectrum.maxMag<.12||
+     20*Math.log10(fundamental.mag)<dbThreshold-12)return null;
+  return {hz:f,midi:midiFromFrequency(f),support:e.support,matches:e.matches,concentration};
+}
 function isAcceptedOpenHeadjoint(analysis){
   if(!analysis||!trainedControlRef)return false;
   if(!usingBuiltInControlRef)return withinSinglePitchTolerance(analysis.hz,trainedControlRef.f0);
@@ -5406,7 +5428,7 @@ function processFrame(){
     if(controlMode==='dual'&&now-dualLatestAcceptedAt>=DUAL_RELEASE_MS){
       dualCommittedAction=null;dualPendingAction=null;dualBonusLocked=false;
     }
-    if(singleTriggerLocked&&now-singleLastLoudAt>=SINGLE_REARM_SILENCE_MS){
+    if(singleTriggerLocked&&now-(singleLastAcceptedAt||singleLastLoudAt)>=(usingBuiltInControlRef?SINGLE_REARM_SILENCE_MS:180)){
       singleTriggerLocked=false;
       singleLastAcceptedAt=0;
     }
@@ -5431,7 +5453,7 @@ function processFrame(){
     if(now-lastHarmonicAnalysisAt<HS_ANALYSIS_INTERVAL_MS)return;
     lastHarmonicAnalysisAt=now;
 
-    const analysis=analyzeHarmonicControl();
+    const analysis=usingBuiltInControlRef ? analyzeHarmonicControl() : analyzeLearnedSingleControl();
     const accepted=isAcceptedOpenHeadjoint(analysis);
 
     if(!singleTriggerLocked){
@@ -5499,7 +5521,7 @@ function processFrame(){
       singleTriggerLocked &&
       !accepted &&
       singleLastAcceptedAt &&
-      now-singleLastAcceptedAt>=SINGLE_REARM_SILENCE_MS
+      now-singleLastAcceptedAt>=(usingBuiltInControlRef?SINGLE_REARM_SILENCE_MS:180)
     ){
       singleTriggerLocked=false;
       singleLastAcceptedAt=0;
