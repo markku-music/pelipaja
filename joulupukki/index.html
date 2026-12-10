@@ -2566,6 +2566,7 @@ html,body { background:var(--night); }
   .snowfall,.cover-sleigh,.sleigh-trail { animation:none; }
 }
 
+#hallBtn{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:66;min-height:var(--top-control-size,38px);padding:0 12px;border-radius:999px;color:var(--cream,#fff6df);background:rgba(14,40,59,.9);border:1px solid rgba(238,211,154,.5);font-size:13px;font-weight:700;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -2599,6 +2600,7 @@ html,body { background:var(--night); }
   </div>
   <div id="flash">+1</div>
 
+  <button id="hallBtn" type="button" aria-label="Palaa Pelihalliin">‹ Pelihalliin</button>
   <button id="recalBtn" aria-label="Kalibroi mikrofoni" title="Kalibroi mikrofoni">Kalibroi</button>
   <button id="refreshBtn" aria-label="Päivitä peli" title="Päivitä peli">↻</button>
   <button id="settingsBtn" aria-label="Ohjausasetukset" title="Ohjausasetukset">⚙</button>
@@ -6646,6 +6648,7 @@ finishBtn.addEventListener('click',()=>{
   gameTimer.textContent='1:30';
   gameTimer.classList.remove('warning','urgent');
 });
+$('#hallBtn').addEventListener('click',()=>{stopMic();location.href='../index.html';});
 $('#refreshBtn').addEventListener('click',()=>location.reload());
 $('#recalBtn').addEventListener('click',async()=>{
   const btn=$('#recalBtn');
